@@ -8,18 +8,25 @@ import type { WeekBatchLine, WeekPlan } from "@/lib/schedule";
 
 const KIND = {
   PLANNED: { label: "แผน", badge: "badge-ghost" },
+  MISSED: { label: "ยังไม่เพาะ", badge: "badge-error badge-soft" },
   ACTIVE: { label: "กำลังปลูก", badge: "badge-primary badge-soft" },
   CLOSED: { label: "เก็บแล้ว", badge: "badge-neutral badge-soft" },
 } as const;
 
 function Line({ line, name }: { line: WeekBatchLine; name: string }) {
   const kind = KIND[line.kind];
+  // A missed sow links to its Sow page, where it can still be sown late or skipped.
+  const href = line.batchId
+    ? `/batches/${line.batchId}`
+    : line.kind === "MISSED"
+      ? `/sow/${line.varietyId}/${line.harvestWeek}`
+      : null;
   return (
     <li className="flex items-start justify-between gap-3 py-2">
       <div className="min-w-0">
         <p className="flex flex-wrap items-center gap-2 font-medium">
-          {line.batchId ? (
-            <Link href={`/batches/${line.batchId}`} className="link link-primary">
+          {href ? (
+            <Link href={href} className="link link-primary">
               {name}
             </Link>
           ) : (

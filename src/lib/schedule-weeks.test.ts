@@ -82,15 +82,40 @@ describe("weekly expected kilograms and Shortfall", () => {
     expect(weekRow(schedule, "2026-10-26")).toMatchObject({ expectedKg: 5.04, shortfallKg: 4.96 });
   });
 
-  it("counts a Batch in the week it is now expected to be harvested, not the week it was planned for", () => {
-    // Sown a week early (2026-08-31): harvest moves to 2026-10-19, so week 10-26 gets nothing from it.
+  it("keeps a Batch sown early in the week it was planned for, harvested on that week's Harvest Day", () => {
+    // Sown a week early (2026-08-31): ready 2026-10-19, but it waits for the Harvest Day of week 10-26.
     const schedule = buildSchedule(input({ batches: [batch()] }));
-    const early = weekRow(schedule, "2026-10-19")?.lines.find((l) => l.batchId === "b1");
-    expect(early).toMatchObject({ kind: "ACTIVE", kg: 10.08, harvestDate: "2026-10-19" });
-    expect(weekRow(schedule, "2026-10-26")).toMatchObject({ expectedKg: 0, shortfallKg: 10 });
+    expect(weekRow(schedule, "2026-10-26")).toMatchObject({ expectedKg: 10.08, shortfallKg: 0 });
+    expect(weekRow(schedule, "2026-10-26")?.lines).toEqual([
+      expect.objectContaining({ kind: "ACTIVE", batchId: "b1", kg: 10.08, harvestDate: "2026-10-26" }),
+    ]);
+    expect(weekRow(schedule, "2026-10-19")?.lines.some((l) => l.batchId === "b1")).toBe(false);
   });
 
-  it("expects transplanted plants from each Placement on its own harvest date", () => {
+  it("moves a Batch that is ready after its Harvest Day to the next Harvest Day", () => {
+    // Sown 2026-09-08 for week 10-26: ready Tuesday 2026-10-27, so harvested Monday 2026-11-02.
+    const schedule = buildSchedule(input({ batches: [batch({ sowDate: "2026-09-08" })] }));
+    expect(weekRow(schedule, "2026-10-26")).toMatchObject({ expectedKg: 0, shortfallKg: 10 });
+    const late = weekRow(schedule, "2026-11-02")?.lines.find((l) => l.batchId === "b1");
+    expect(late).toMatchObject({ kind: "ACTIVE", kg: 10.08, harvestDate: "2026-11-02" });
+  });
+
+  it("counts a Planned Batch whose sow day has passed as 0 kg in its week, so the Shortfall shows", () => {
+    // Week 10-19 should have been sown on 2026-08-31, the day before today.
+    const row = weekRow(buildSchedule(input()), "2026-10-19");
+    expect(row).toMatchObject({ targetKg: 10, expectedKg: 0, shortfallKg: 10 });
+    expect(row?.lines).toEqual([
+      expect.objectContaining({ kind: "MISSED", batchId: null, kg: 0, harvestDate: "2026-10-19" }),
+    ]);
+  });
+
+  it("still expects a Planned Batch whose sow day is today", () => {
+    const row = weekRow(buildSchedule(input({ today: "2026-08-31" })), "2026-10-19");
+    expect(row).toMatchObject({ expectedKg: 10.08, shortfallKg: 0 });
+    expect(row?.lines[0]).toMatchObject({ kind: "PLANNED" });
+  });
+
+  it("expects each Placement on the first Harvest Day it can make", () => {
     const schedule = buildSchedule(
       input({
         targets: [{ varietyId: "oak", effectiveWeek: "2026-10-26", kgPerWeek: 10 }],
@@ -105,8 +130,11 @@ describe("weekly expected kilograms and Shortfall", () => {
         ],
       }),
     );
-    expect(weekRow(schedule, "2026-10-19")?.expectedKg).toBe(7.2); // p1, 10-19
-    expect(weekRow(schedule, "2026-10-26")?.expectedKg).toBe(2.88); // p2, 10-28
+    // p1 is ready 10-19 and waits for its planned Harvest Day, 10-26.
+    expect(weekRow(schedule, "2026-10-26")?.expectedKg).toBe(7.2);
+    // p2 is ready Wednesday 10-28, after that Harvest Day, so it comes off on the next one.
+    const p2 = weekRow(schedule, "2026-11-02")?.lines.find((l) => l.batchId === "b1");
+    expect(p2).toMatchObject({ kg: 2.88, harvestDate: "2026-11-02" });
   });
 
   it("uses the kilograms weighed, not the expectation, once a Placement is harvested", () => {
@@ -118,7 +146,7 @@ describe("weekly expected kilograms and Shortfall", () => {
             nurseryRemaining: 0,
             placements: [
               placement({ harvestDate: "2026-10-19", harvestKg: 9.4 }),
-              placement({ id: "p2", plantCount: 15, transplantDate: "2026-09-27" }),
+              placement({ id: "p2", plantCount: 15, transplantDate: "2026-09-26" }),
             ],
           }),
         ],
@@ -130,7 +158,7 @@ describe("weekly expected kilograms and Shortfall", () => {
   });
 
   it("counts seedlings kept in the nursery from the day they can be transplanted", () => {
-    // Moved today (2026-09-01) -> 30 days on the Table -> harvested 2026-10-01, in the week of 09-28.
+    // Moved today (2026-09-01) -> ready 2026-10-01 -> waits for the Batch's Harvest Day, 2026-10-26.
     const schedule = buildSchedule(
       input({
         targets: [],
@@ -142,7 +170,7 @@ describe("weekly expected kilograms and Shortfall", () => {
         ],
       }),
     );
-    expect(weekRow(schedule, "2026-09-28")?.expectedKg).toBe(1.8);
+    expect(weekRow(schedule, "2026-10-26")?.expectedKg).toBe(1.8);
   });
 
   it("shows past weeks with the kilograms actually harvested against the target", () => {
@@ -228,17 +256,22 @@ describe("maxSupportableKg", () => {
 describe("Slot forecast", () => {
   const standing = (overrides: Partial<BatchInput["placements"][number]>) =>
     placement({ transplantDate: "2026-08-20", ...overrides });
+  // Planned for week 08-31, so each Placement comes off on the first Monday on or after it is ready.
   const withPlacements = (placements: BatchInput["placements"], overrides: Partial<ScheduleInput> = {}) =>
     buildSchedule(
-      input({ targets: [], batches: [batch({ nurseryRemaining: 0, placements })], ...overrides }),
+      input({
+        targets: [],
+        batches: [batch({ harvestWeek: "2026-08-31", nurseryRemaining: 0, placements })],
+        ...overrides,
+      }),
     );
   const peakOf = (schedule: ReturnType<typeof buildSchedule>, week: string) =>
     schedule.slotForecast.find((w) => w.week === week)?.peak;
 
   it("holds a Placement until its expected harvest day", () => {
-    const schedule = withPlacements([standing({})]); // harvest 2026-09-19
+    const schedule = withPlacements([standing({})]); // ready Saturday 09-19, harvested Monday 09-21
     expect(peakOf(schedule, "2026-08-31")).toBe(84);
-    expect(peakOf(schedule, "2026-09-14")).toBe(84); // still there until the 19th
+    expect(peakOf(schedule, "2026-09-14")).toBe(84); // still there until the 21st
     expect(peakOf(schedule, "2026-09-21")).toBe(0);
   });
 
@@ -258,10 +291,11 @@ describe("Slot forecast", () => {
 
   it("does not add two Placements that only touch on the changeover day", () => {
     const schedule = withPlacements([
-      standing({}), // harvested 2026-09-19
-      standing({ id: "p2", transplantDate: "2026-09-19" }), // starts the day p1 is harvested
+      standing({}), // harvested 2026-09-21
+      standing({ id: "p2", transplantDate: "2026-09-21" }), // starts the day p1 is harvested
     ]);
     expect(peakOf(schedule, "2026-09-14")).toBe(84);
+    expect(peakOf(schedule, "2026-09-21")).toBe(84);
   });
 
   it("adds Placements that overlap", () => {
@@ -276,27 +310,48 @@ describe("Slot forecast", () => {
   });
 
   it("counts seedlings that have not been transplanted yet from their transplant day", () => {
-    // Sown 2026-08-31: transplant 2026-09-19, on the Table until 2026-10-19.
+    // Sown 2026-08-31: transplant 2026-09-19, ready 10-19, on the Table until its Harvest Day 2026-10-26.
     const schedule = buildSchedule(input({ targets: [], batches: [sownBatch] }));
     expect(peakOf(schedule, "2026-09-07")).toBe(0);
     expect(peakOf(schedule, "2026-09-14")).toBe(84); // from Saturday the 19th
-    expect(peakOf(schedule, "2026-10-12")).toBe(84);
-    expect(peakOf(schedule, "2026-10-19")).toBe(0); // freed on the 19th itself
+    expect(peakOf(schedule, "2026-10-19")).toBe(84); // ready, but waiting for the Harvest Day
+    expect(peakOf(schedule, "2026-10-26")).toBe(0); // freed on the 26th itself
   });
 
-  it("plans a Planned Batch whose sow day has passed as if it were sown today", () => {
-    // Week 2026-09-07 should have been sown in July. It can only be sown from today (2026-09-01),
-    // so it reaches the Table 19 days later, on 2026-09-20.
+  it("leaves out a Planned Batch whose sow day has passed, the same as the weekly kilograms do", () => {
+    // Week 2026-09-07 should have been sown in July and was not.
+    const missedOnly = input({
+      targets: [
+        { varietyId: "oak", effectiveWeek: "2026-09-07", kgPerWeek: 10 },
+        { varietyId: "oak", effectiveWeek: "2026-09-14", kgPerWeek: 0 },
+      ],
+    });
+    expect(buildSchedule(missedOnly).slotForecast.every((w) => w.peak === 0)).toBe(true);
+
+    // Once it is sown late (today, 2026-09-01) it counts: on the Table from 09-20 until the next Harvest Day.
+    const sownLate = buildSchedule({
+      ...missedOnly,
+      batches: [batch({ harvestWeek: "2026-09-07", sowDate: "2026-09-01" })],
+    });
+    expect(peakOf(sownLate, "2026-09-07")).toBe(0); // still in the nursery
+    expect(peakOf(sownLate, "2026-09-14")).toBe(84); // on the Table from Sunday the 20th
+    expect(peakOf(sownLate, "2026-10-19")).toBe(84); // ready Tuesday 10-20, harvested Monday 10-26
+    expect(peakOf(sownLate, "2026-10-26")).toBe(0);
+  });
+
+  it("counts a Planned Batch whose sow day is today", () => {
+    // Week 10-19 is due to be sown today (2026-08-31): on the Table 09-19 until 10-19.
     const schedule = buildSchedule(
       input({
+        today: "2026-08-31",
         targets: [
-          { varietyId: "oak", effectiveWeek: "2026-09-07", kgPerWeek: 10 },
-          { varietyId: "oak", effectiveWeek: "2026-09-14", kgPerWeek: 0 },
+          { varietyId: "oak", effectiveWeek: "2026-10-19", kgPerWeek: 10 },
+          { varietyId: "oak", effectiveWeek: "2026-10-26", kgPerWeek: 0 },
         ],
       }),
     );
-    expect(peakOf(schedule, "2026-09-07")).toBe(0); // still in the nursery
-    expect(peakOf(schedule, "2026-09-14")).toBe(84); // on the Table from Sunday the 20th
+    expect(peakOf(schedule, "2026-09-14")).toBe(84);
+    expect(peakOf(schedule, "2026-10-19")).toBe(0);
   });
 
   it("flags the weeks that need more Slots than the Farm has", () => {

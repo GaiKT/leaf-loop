@@ -41,7 +41,7 @@ A week in which a **Harvest Target** deliberately produces no **Batch** (e.g. a 
 _Avoid_: pause, holiday, break
 
 **Harvest Day**:
-The one fixed weekday the farm harvests on. Every **Variety** is scheduled to reach **Harvest** on this day, so each Variety's **Sow** day differs by its growing time.
+The one fixed weekday the farm harvests on. Every **Variety** is scheduled to reach **Harvest** on this day, so each Variety's **Sow** day differs by its growing time. Plants that are ready before the Harvest Day of the week their **Batch** was planned for are expected to wait for it; plants ready after it are expected on the next Harvest Day.
 _Avoid_: delivery day, market day
 
 Each **Harvest Target** produces exactly one **Batch** per week.
@@ -93,7 +93,7 @@ A **Batch** whose every **Placement** has been harvested.
 _Avoid_: done, finished, archived
 
 **Shortfall**:
-How many kilograms a week's expected harvest falls below its **Harvest Target**. Shown as a warning; the app never re-plans future **Batches** on its own.
+How many kilograms a week's expected harvest falls below its **Harvest Target**. Shown as a warning; the app never re-plans future **Batches** on its own. A **Planned Batch** whose sow day has passed without a **Sow** counts nothing towards its week.
 _Avoid_: deficit, gap
 
 **Placement**:
@@ -133,4 +133,4 @@ _Avoid_: late, missed
 > **Dev:** On **Transplant** day, the **Batch** doesn't fit on one Table. What happens?
 > **Grower:** The app proposes two **Placements**, say 60 Slots on Table A and 30 on Table B. I can change them before I complete the **Task**.
 > **Dev:** Table B grows slower. Do we harvest both on **Harvest Day**?
-> **Grower:** We harvest each **Placement** when it's ready and weigh it separately. The Batch is a **Closed Batch** once both are in. If the week comes in under target, that's a **Shortfall** and I decide whether to sow extra.
+> **Grower:** We harvest each **Placement** on the first **Harvest Day** it's ready for, and weigh it separately. The Batch is a **Closed Batch** once both are in. If the week comes in under target, that's a **Shortfall** and I decide whether to sow extra.

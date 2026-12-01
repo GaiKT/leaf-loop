@@ -129,9 +129,13 @@ export type ActiveBatchPlan = {
   plantsToTransplant: number;
 };
 
-/** One Batch's contribution to a week's harvest. `actual` means the kilograms were really weighed. */
+/**
+ * One Batch's contribution to a week's harvest. `actual` means the kilograms were really weighed.
+ * A MISSED line is a Planned Batch whose sow date has passed without a Sow: it can no longer be harvested in
+ * its week, so it counts 0 kg there and the week shows the Shortfall.
+ */
 export type WeekBatchLine = {
-  kind: "PLANNED" | "ACTIVE" | "CLOSED";
+  kind: "PLANNED" | "MISSED" | "ACTIVE" | "CLOSED";
   /** null for a Planned Batch. */
   batchId: string | null;
   varietyId: string;
@@ -190,6 +194,18 @@ function plantCounts(kgPerWeek: number, variety: VarietyInput) {
   const plantsToTransplant = ceilDiv(grams, variety.gramsPerPlant);
   const plantsToSow = ceilDiv(plantsToTransplant * 100, variety.survivalPercent);
   return { plantsToTransplant, plantsToSow };
+}
+
+/**
+ * The day plants that are ready on `readyDate` will be harvested. The farm only harvests on its Harvest Day:
+ * plants ready before the Harvest Day of the week their Batch was planned for wait until then, and plants
+ * ready after it wait for the next Harvest Day.
+ */
+export function harvestDayFor(readyDate: IsoDate, harvestWeek: IsoDate, harvestWeekday: number): IsoDate {
+  const planned = harvestDateForWeek(harvestWeek, harvestWeekday);
+  if (readyDate <= planned) return planned;
+  const sameWeek = harvestDateForWeek(mondayOf(readyDate), harvestWeekday);
+  return sameWeek >= readyDate ? sameWeek : addDays(sameWeek, 7);
 }
 
 function datesForWeek(variety: VarietyInput, week: IsoDate, harvestWeekday: number) {
@@ -255,7 +271,7 @@ export function buildSchedule(input: ScheduleInput): Schedule {
         sowDate: batch.sowDate,
         sownCount: batch.sownCount,
         transplantDate,
-        harvestDate: addDays(transplantDate, batch.growOutDays),
+        harvestDate: harvestDayFor(addDays(transplantDate, batch.growOutDays), batch.harvestWeek, harvestWeekday),
         // Rounded down: a fraction of a seedling is not a plant to move.
         plantsToTransplant: Math.floor((batch.sownCount * batch.survivalPercent) / 100),
       };
@@ -298,7 +314,11 @@ export function buildSchedule(input: ScheduleInput): Schedule {
   for (const batch of input.batches) {
     for (const placement of batch.placements) {
       if (placement.harvestDate !== null) continue;
-      const dueDate = addDays(placement.transplantDate, batch.growOutDays);
+      const dueDate = harvestDayFor(
+        addDays(placement.transplantDate, batch.growOutDays),
+        batch.harvestWeek,
+        harvestWeekday,
+      );
       harvestTasks.push({
         kind: "HARVEST",
         varietyId: batch.varietyId,
@@ -360,18 +380,22 @@ function buildWeeks(
   const lines: WeekBatchLine[] = [];
 
   for (const batch of plannedBatches) {
+    const missed = batch.sowDate < today;
     lines.push({
-      kind: "PLANNED",
+      kind: missed ? "MISSED" : "PLANNED",
       batchId: null,
       varietyId: batch.varietyId,
       harvestWeek: batch.harvestWeek,
       sowDate: batch.sowDate,
       transplantDate: batch.transplantDate,
       harvestDate: batch.harvestDate,
-      kg: round3((batch.plantsToTransplant * (gramsOf.get(batch.varietyId) ?? 0)) / 1000),
+      kg: missed ? 0 : round3((batch.plantsToTransplant * (gramsOf.get(batch.varietyId) ?? 0)) / 1000),
       actual: false,
     });
   }
+
+  const harvestOn = (batch: BatchInput, transplantDate: IsoDate) =>
+    harvestDayFor(addDays(transplantDate, batch.growOutDays), batch.harvestWeek, harvestWeekday);
 
   const planOf = new Map(activeBatches.map((a) => [a.batchId, a]));
   for (const batch of input.batches) {
@@ -397,7 +421,7 @@ function buildWeeks(
         lines.push({
           ...base,
           transplantDate: placement.transplantDate,
-          harvestDate: addDays(placement.transplantDate, batch.growOutDays),
+          harvestDate: harvestOn(batch, placement.transplantDate),
           kg: round3((placement.plantCount * batch.gramsPerPlant) / 1000),
           actual: false,
         });
@@ -412,7 +436,7 @@ function buildWeeks(
     lines.push({
       ...base,
       transplantDate,
-      harvestDate: addDays(transplantDate, batch.growOutDays),
+      harvestDate: harvestOn(batch, transplantDate),
       kg: round3(
         ((kept ? batch.nurseryRemaining! : plan.plantsToTransplant) * batch.gramsPerPlant) / 1000,
       ),
@@ -453,25 +477,26 @@ type Occupancy = { start: IsoDate; end: IsoDate; slots: number };
 
 /**
  * Slots in use, week by week. A group of plants holds its Slots from the day it goes on the Table until
- * the day it is harvested, which is free again on that same day. Plants that are overdue stay on the
- * Table until harvested, and a Planned Batch whose sow day has passed is treated as if it were sown today.
+ * the Harvest Day it is harvested on (see harvestDayFor), which is free again on that same day. Plants that are overdue stay on the
+ * Table until harvested. A Planned Batch whose sow day has passed is left out until it is actually sown.
  */
 function buildSlotForecast(input: ScheduleInput, plannedBatches: PlannedBatch[]): SlotForecastWeek[] {
-  const { today } = input;
+  const { today, harvestWeekday } = input;
   const tomorrow = addDays(today, 1);
   const thisWeek = mondayOf(today);
   const lastWeek = addDays(thisWeek, 7 * ((input.horizonWeeks ?? DEFAULT_HORIZON_WEEKS) - 1));
-  const varietyById = new Map(input.varieties.map((v) => [v.id, v]));
   const maxDate = (a: IsoDate, b: IsoDate) => (a > b ? a : b);
 
   const stays: Occupancy[] = [];
+  const harvestOn = (readyDate: IsoDate, harvestWeek: IsoDate) =>
+    harvestDayFor(readyDate, harvestWeek, harvestWeekday);
 
   for (const batch of input.batches) {
     for (const placement of batch.placements) {
       if (placement.harvestDate !== null) continue;
       stays.push({
         start: placement.transplantDate,
-        end: maxDate(addDays(placement.transplantDate, batch.growOutDays), tomorrow),
+        end: maxDate(harvestOn(addDays(placement.transplantDate, batch.growOutDays), batch.harvestWeek), tomorrow),
         slots: placement.plantCount,
       });
     }
@@ -481,7 +506,7 @@ function buildSlotForecast(input: ScheduleInput, plannedBatches: PlannedBatch[])
     const start = kept ? today : maxDate(expectedStart, today);
     stays.push({
       start,
-      end: addDays(start, batch.growOutDays),
+      end: harvestOn(addDays(start, batch.growOutDays), batch.harvestWeek),
       slots: kept
         ? batch.nurseryRemaining!
         : Math.floor((batch.sownCount * batch.survivalPercent) / 100),
@@ -489,13 +514,9 @@ function buildSlotForecast(input: ScheduleInput, plannedBatches: PlannedBatch[])
   }
 
   for (const planned of plannedBatches) {
-    const variety = varietyById.get(planned.varietyId);
-    if (!variety) continue;
-    const start =
-      planned.sowDate < today
-        ? addDays(today, variety.germinationDays + variety.nurseryDays)
-        : planned.transplantDate;
-    stays.push({ start, end: addDays(start, variety.growOutDays), slots: planned.plantsToTransplant });
+    // A missed sow takes no Slots, the same as it adds no kilograms to its week. It counts once it is sown.
+    if (planned.sowDate < today) continue;
+    stays.push({ start: planned.transplantDate, end: planned.harvestDate, slots: planned.plantsToTransplant });
   }
 
   const forecast: SlotForecastWeek[] = [];

@@ -3,6 +3,7 @@ import {
   type BatchInput,
   buildSchedule,
   earliestReachableHarvestWeek,
+  harvestDayFor,
   type ScheduleInput,
   type VarietyInput,
 } from "./schedule";
@@ -318,7 +319,7 @@ describe("Active Batches", () => {
       batchId: "b1",
       sowDate: "2026-08-31",
       transplantDate: "2026-09-19", // 5 days to germinate + 14 in the nursery
-      harvestDate: "2026-10-19", // 30 days on the Table
+      harvestDate: "2026-10-26", // ready 10-19 after 30 days on the Table, harvested on its planned Harvest Day
       plantsToTransplant: 84, // floor(99 * 85%)
     });
   });
@@ -341,7 +342,7 @@ describe("Active Batches", () => {
         varietyId: "oak",
         batchId: "b1",
         harvestWeek: "2026-10-26",
-        harvestDate: "2026-10-19",
+        harvestDate: "2026-10-26",
         dueDate: "2026-09-19",
         overdue: false,
         plants: 84,
@@ -363,7 +364,7 @@ describe("Active Batches", () => {
     const { activeBatches } = withBatch({}, { varieties: [edited] });
     expect(activeBatches[0]).toMatchObject({
       transplantDate: "2026-09-19",
-      harvestDate: "2026-10-19",
+      harvestDate: "2026-10-26",
       plantsToTransplant: 84,
     });
   });
@@ -407,7 +408,7 @@ describe("Transplanting and Placements", () => {
     ]);
   });
 
-  it("makes one Harvest Task per unharvested Placement, due after the Grow-out", () => {
+  it("makes one Harvest Task per unharvested Placement, due on the Harvest Day after the Grow-out", () => {
     const schedule = withBatch({
       nurseryRemaining: 0,
       placements: [placement(), placement({ id: "p2", tableId: "B", plantCount: 15, transplantDate: "2026-09-21" })],
@@ -419,18 +420,21 @@ describe("Transplanting and Placements", () => {
       placementId: "p1",
       batchId: "b1",
       tableId: "A",
-      dueDate: "2026-10-19", // 30 days after 2026-09-19
-      harvestDate: "2026-10-19",
+      dueDate: "2026-10-26", // ready 30 days after 2026-09-19, waits for the planned Harvest Day
+      harvestDate: "2026-10-26",
       overdue: false,
       plants: 84,
       expectedKg: 10.08, // 84 plants * 120 g
     });
-    expect(harvests[1]).toMatchObject({ placementId: "p2", dueDate: "2026-10-21", expectedKg: 1.8 });
+    // Ready Wednesday 10-21, still before the Harvest Day of 10-26.
+    expect(harvests[1]).toMatchObject({ placementId: "p2", dueDate: "2026-10-26", expectedKg: 1.8 });
   });
 
   it("marks a Harvest Task overdue once its day has passed", () => {
-    const schedule = withBatch({ nurseryRemaining: 0, placements: [placement()] }, { today: "2026-10-20" });
-    expect(tasksOf(schedule, "HARVEST")[0].overdue).toBe(true);
+    const onTheDay = withBatch({ nurseryRemaining: 0, placements: [placement()] }, { today: "2026-10-26" });
+    expect(tasksOf(onTheDay, "HARVEST")[0].overdue).toBe(false);
+    const dayAfter = withBatch({ nurseryRemaining: 0, placements: [placement()] }, { today: "2026-10-27" });
+    expect(tasksOf(dayAfter, "HARVEST")[0].overdue).toBe(true);
   });
 
   it("makes no Harvest Task for a Placement that has been harvested", () => {
@@ -442,8 +446,33 @@ describe("Transplanting and Placements", () => {
   });
 
   it("uses the Grow-out copied onto the Batch, not the Variety's current one", () => {
+    // 45 days would make it ready 11-03 and due 11-09; the Batch's own 30 days keep it on 10-26.
     const edited: VarietyInput = { ...greenOak, growOutDays: 45 };
     const schedule = withBatch({ nurseryRemaining: 0, placements: [placement()] }, { varieties: [edited] });
-    expect(tasksOf(schedule, "HARVEST")[0].dueDate).toBe("2026-10-19");
+    expect(tasksOf(schedule, "HARVEST")[0].dueDate).toBe("2026-10-26");
+  });
+});
+
+describe("harvestDayFor", () => {
+  // Week of 2026-10-26; the Harvest Day is Monday (1) unless a test says otherwise.
+  it("waits for the planned Harvest Day when the plants are ready before it", () => {
+    expect(harvestDayFor("2026-10-07", "2026-10-26", 1)).toBe("2026-10-26");
+    expect(harvestDayFor("2026-10-19", "2026-10-26", 1)).toBe("2026-10-26");
+  });
+
+  it("is the planned Harvest Day when the plants are ready on it", () => {
+    expect(harvestDayFor("2026-10-26", "2026-10-26", 1)).toBe("2026-10-26");
+  });
+
+  it("moves to the next Harvest Day when the plants are ready after the planned one", () => {
+    expect(harvestDayFor("2026-10-27", "2026-10-26", 1)).toBe("2026-11-02");
+    expect(harvestDayFor("2026-11-01", "2026-10-26", 1)).toBe("2026-11-02");
+    expect(harvestDayFor("2026-11-02", "2026-10-26", 1)).toBe("2026-11-02");
+  });
+
+  it("follows the farm's Harvest Day", () => {
+    expect(harvestDayFor("2026-10-20", "2026-10-26", 3)).toBe("2026-10-28"); // Wednesday
+    expect(harvestDayFor("2026-10-29", "2026-10-26", 3)).toBe("2026-11-04");
+    expect(harvestDayFor("2026-11-02", "2026-10-26", 0)).toBe("2026-11-08"); // Sunday ends the week
   });
 });
