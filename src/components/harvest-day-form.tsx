@@ -8,6 +8,8 @@ import { WEEKDAYS } from "@/lib/schemas";
 export function HarvestDayForm({ current }: { current: number }) {
   const [state, setState] = useState<FormState>();
   const [pending, startTransition] = useTransition();
+  const [saved, setSaved] = useState(current);
+  const [chosen, setChosen] = useState(current);
 
   // Not `<form action>`: React 19 resets the form after an action, which snaps a <select> back to the
   // option it was first rendered with and hides the value that was just saved.
@@ -15,7 +17,9 @@ export function HarvestDayForm({ current }: { current: number }) {
     event.preventDefault();
     const formData = new FormData(event.currentTarget);
     startTransition(async () => {
-      setState(await updateHarvestDay(undefined, formData));
+      const result = await updateHarvestDay(undefined, formData);
+      setState(result);
+      if (!result?.errors) setSaved(chosen);
     });
   }
 
@@ -26,7 +30,10 @@ export function HarvestDayForm({ current }: { current: number }) {
         <select
           name="harvestWeekday"
           defaultValue={current}
-          onChange={() => setState(undefined)}
+          onChange={(event) => {
+            setState(undefined);
+            setChosen(Number(event.target.value));
+          }}
           className="select select-bordered h-12 w-full"
         >
           {WEEKDAYS.map((day) => (
@@ -39,6 +46,13 @@ export function HarvestDayForm({ current }: { current: number }) {
           ทุกพันธุ์จะวางแผนให้ครบเก็บวันนี้
         </span>
       </label>
+      {chosen !== saved && (
+        <div role="note" className="alert alert-warning alert-soft text-sm">
+          <span>
+            เปลี่ยนวันแล้ว แผนทั้งฟาร์มจะคิดใหม่ วันเพาะของรุ่นที่ยังไม่เพาะจะเลื่อน รุ่นที่ปลูกอยู่จะเก็บวันใหม่ในสัปดาห์เดิม
+          </span>
+        </div>
+      )}
       {state?.errors?.harvestWeekday?.map((message) => (
         <p key={message} className="text-sm text-error">
           {message}

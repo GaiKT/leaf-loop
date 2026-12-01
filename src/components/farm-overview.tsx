@@ -29,7 +29,11 @@ export function FarmOverview({
       <div className="card-body gap-3 p-5">
         <div className="flex items-center justify-between gap-2">
           <h2 className="text-sm text-soft">ภาพรวมฟาร์ม</h2>
-          <ChevronRight aria-label="ดูทั้งหมด" className="size-5 text-primary" />
+          {/* Visible words, like "ดูแผน" on the week card, so the whole-card link has a name to read out. */}
+          <span className="inline-flex items-center text-sm text-primary">
+            ดูโต๊ะ
+            <ChevronRight aria-hidden="true" className="size-4" />
+          </span>
         </div>
 
         <ul className="grid grid-cols-3 gap-2">

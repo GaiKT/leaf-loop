@@ -1,6 +1,7 @@
 import { notFound } from "next/navigation";
 import { saveTarget, skipWeek, unskipWeek } from "@/app/actions/targets";
 import { BackLink } from "@/components/back-link";
+import { SubmitButton } from "@/components/submit-button";
 import { TargetForm } from "@/components/target-form";
 import { getCurrentGrower } from "@/lib/dal";
 import { addDays, formatThaiDate, harvestDateForWeek, mondayOf } from "@/lib/dates";
@@ -9,6 +10,43 @@ import { formatKg } from "@/lib/format";
 import { earliestReachableHarvestWeek, standingSlots } from "@/lib/schedule";
 
 const WEEK_CHOICES = 12;
+
+type Version = { effectiveWeek: string; kgPerWeek: number };
+
+/** Targets that are about to start, or ones that already ran, newest first in the past list. */
+function TargetHistory({
+  title,
+  versions,
+  harvestLabel,
+  current,
+}: {
+  title: string;
+  versions: Version[];
+  harvestLabel: (week: string) => string;
+  current?: Version;
+}) {
+  if (versions.length === 0) return null;
+  return (
+    <div className="card bg-base-100">
+      <div className="card-body gap-3">
+        <h2 className="card-title text-base">{title}</h2>
+        <ul className="divide-y divide-base-300">
+          {versions.map((version) => (
+            <li key={version.effectiveWeek} className="flex items-center justify-between gap-2 py-2">
+              <span>
+                <span className="block font-medium">
+                  {version.kgPerWeek > 0 ? `${formatKg(version.kgPerWeek)} ต่อสัปดาห์` : "หยุดปลูก"}
+                </span>
+                <span className="block text-sm text-soft">ตั้งแต่รุ่นเก็บ {harvestLabel(version.effectiveWeek)}</span>
+              </span>
+              {version === current && <span className="badge badge-primary badge-soft">ใช้อยู่</span>}
+            </li>
+          ))}
+        </ul>
+      </div>
+    </div>
+  );
+}
 
 export default async function VarietyTargetPage({
   params,
@@ -63,18 +101,38 @@ export default async function VarietyTargetPage({
         <p className="text-sm text-soft">เพาะถึงเก็บใช้ {cycleDays} วัน</p>
       </div>
 
+      {/* With nothing running yet, the headline is the target that is about to start, not "not set". */}
       <div className="stats w-full bg-base-100">
         <div className="stat">
-          <div className="stat-title">เป้าตอนนี้</div>
-          <div className="stat-value text-primary text-2xl">
-            {current ? (current.kgPerWeek > 0 ? formatKg(current.kgPerWeek) : "หยุดปลูก") : "ยังไม่ได้ตั้ง"}
-          </div>
-          {current && current.kgPerWeek > 0 && <div className="stat-desc">ต่อสัปดาห์</div>}
-          {next && (
-            <div className="stat-desc whitespace-normal">
-              ถัดไป: {next.kgPerWeek > 0 ? formatKg(next.kgPerWeek) : "หยุดปลูก"} ตั้งแต่สัปดาห์ที่เก็บเกี่ยว{" "}
-              {harvestLabel(next.effectiveWeek)}
-            </div>
+          {current ? (
+            <>
+              <div className="stat-title">เป้าตอนนี้</div>
+              <div className="stat-value text-2xl text-primary">
+                {current.kgPerWeek > 0 ? formatKg(current.kgPerWeek) : "หยุดปลูก"}
+              </div>
+              {current.kgPerWeek > 0 && <div className="stat-desc">ต่อสัปดาห์</div>}
+              {next && (
+                <div className="stat-desc whitespace-normal">
+                  ถัดไป: {next.kgPerWeek > 0 ? formatKg(next.kgPerWeek) : "หยุดปลูก"} ตั้งแต่รุ่นเก็บ{" "}
+                  {harvestLabel(next.effectiveWeek)}
+                </div>
+              )}
+            </>
+          ) : next ? (
+            <>
+              <div className="stat-title">เป้าที่จะเริ่ม</div>
+              <div className="stat-value text-2xl text-primary">
+                {next.kgPerWeek > 0 ? formatKg(next.kgPerWeek) : "หยุดปลูก"}
+              </div>
+              <div className="stat-desc whitespace-normal">
+                {next.kgPerWeek > 0 && "ต่อสัปดาห์ · "}เริ่มรุ่นเก็บ {harvestLabel(next.effectiveWeek)}
+              </div>
+            </>
+          ) : (
+            <>
+              <div className="stat-title">เป้าตอนนี้</div>
+              <div className="stat-value text-2xl text-soft">ยังไม่ได้ตั้ง</div>
+            </>
           )}
         </div>
       </div>
@@ -93,33 +151,23 @@ export default async function VarietyTargetPage({
         </div>
       </div>
 
-      <div className="card bg-base-100">
-        <div className="card-body gap-3">
-          <h2 className="card-title text-base">เป้าที่ผ่านมา</h2>
-          {versions.length === 0 ? (
-            <p className="text-sm text-soft">ยังไม่เคยตั้งเป้า</p>
-          ) : (
-            <ul className="divide-y divide-base-300">
-              {[...versions].reverse().map((version) => (
-                <li key={version.effectiveWeek} className="flex items-center justify-between gap-2 py-2">
-                  <span>
-                    <span className="block font-medium">
-                      {version.kgPerWeek > 0 ? `${formatKg(version.kgPerWeek)} ต่อสัปดาห์` : "หยุดปลูก"}
-                    </span>
-                    <span className="block text-sm text-soft">
-                      ตั้งแต่สัปดาห์ที่เก็บ {harvestLabel(version.effectiveWeek)}
-                    </span>
-                  </span>
-                  {version === current && <span className="badge badge-primary badge-soft">ใช้อยู่</span>}
-                  {version.effectiveWeek > thisWeek && (
-                    <span className="badge badge-warning badge-soft">ยังไม่เริ่ม</span>
-                  )}
-                </li>
-              ))}
-            </ul>
-          )}
-        </div>
-      </div>
+      {versions.length === 0 ? (
+        <p className="text-sm text-soft">ยังไม่เคยตั้งเป้า</p>
+      ) : (
+        <>
+          <TargetHistory
+            title="จะเริ่ม"
+            versions={versions.filter((v) => v.effectiveWeek > thisWeek)}
+            harvestLabel={harvestLabel}
+          />
+          <TargetHistory
+            title="ที่ผ่านมา"
+            versions={versions.filter((v) => v.effectiveWeek <= thisWeek).reverse()}
+            harvestLabel={harvestLabel}
+            current={current}
+          />
+        </>
+      )}
 
       <div className="card bg-base-100">
         <div className="card-body gap-3">
@@ -132,9 +180,7 @@ export default async function VarietyTargetPage({
                 <li key={week} className="flex items-center justify-between gap-2 py-2">
                   <span>เก็บ {harvestLabel(week)}</span>
                   <form action={unskipWeek.bind(null, varietyId, week)}>
-                    <button type="submit" className="btn btn-sm btn-outline">
-                      เลิกข้าม
-                    </button>
+                    <SubmitButton className="btn btn-outline h-11">เลิกข้าม</SubmitButton>
                   </form>
                 </li>
               ))}

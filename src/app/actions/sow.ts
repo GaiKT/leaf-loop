@@ -7,6 +7,7 @@ import { Prisma } from "@/generated/prisma/client";
 import { getCurrentGrower } from "@/lib/dal";
 import { todayInBangkok, toDbDate } from "@/lib/dates";
 import { db } from "@/lib/db";
+import { doneUrl } from "@/lib/done";
 import { loadFarmPlan } from "@/lib/farm-plan";
 import type { FormState } from "@/lib/form-state";
 import { SowSchema, WeekSchema } from "@/lib/schemas";
@@ -53,8 +54,9 @@ export async function completeSow(
   if (!target) return { message: NOT_PLANNED, values };
   const { variety } = target;
 
+  let batchId: string;
   try {
-    await db.batch.create({
+    ({ id: batchId } = await db.batch.create({
       data: {
         varietyId,
         harvestWeek: toDbDate(target.harvestWeek),
@@ -67,7 +69,8 @@ export async function completeSow(
         survivalPercent: variety.survivalPercent,
         gramsPerPlant: variety.gramsPerPlant,
       },
-    });
+      select: { id: true },
+    }));
   } catch (error) {
     if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2002") {
       return { message: "สัปดาห์เก็บเกี่ยวนี้มีรุ่นที่เพาะแล้ว", values };
@@ -76,7 +79,38 @@ export async function completeSow(
   }
 
   revalidatePath("/", "layout");
-  redirect("/");
+  redirect(doneUrl({ kind: "sow", plants: parsed.data.sownCount, batchId }));
+}
+
+/**
+ * Skips several weeks of one Variety at once, e.g. every missed sow listed together on Today. Only weeks the
+ * schedule still plans are skipped; anything else in the list is ignored.
+ */
+export async function skipSows(varietyId: string, weeks: string[]) {
+  const grower = await getCurrentGrower();
+  if (!grower) redirect("/login");
+
+  const variety = await db.variety.findFirst({ where: { id: varietyId, farmId: grower.farmId } });
+  let skipped = 0;
+  if (variety) {
+    const { schedule } = await loadFarmPlan(grower.farm);
+    const planned = new Set(
+      schedule.plannedBatches.filter((b) => b.varietyId === varietyId).map((b) => b.harvestWeek),
+    );
+    const toSkip = [...new Set(weeks)].filter((week) => planned.has(week));
+    await db.$transaction(
+      toSkip.map((week) =>
+        db.skippedWeek.upsert({
+          where: { varietyId_week: { varietyId, week: toDbDate(week) } },
+          create: { varietyId, week: toDbDate(week) },
+          update: {},
+        }),
+      ),
+    );
+    skipped = toSkip.length;
+  }
+  revalidatePath("/", "layout");
+  redirect(skipped > 0 ? doneUrl({ kind: "skip", weeks: skipped }) : "/");
 }
 
 /** Skipping a Sow Task is skipping its week; it can be undone from the Variety's target settings. */
@@ -91,5 +125,5 @@ export async function skipSow(varietyId: string, harvestWeek: string) {
     });
   }
   revalidatePath("/", "layout");
-  redirect("/");
+  redirect(target ? doneUrl({ kind: "skip", weeks: 1 }) : "/");
 }

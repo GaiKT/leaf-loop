@@ -35,7 +35,8 @@ export function VarietyForm({
           <span>{state.message}</span>
         </div>
       )}
-      <Field label="ชื่อพันธุ์" name="name" defaultValue={value("name")} errors={errors?.name} autoFocus />
+      {/* Only a new variety: on the edit page the keyboard would pop up when someone came just to look. */}
+      <Field label="ชื่อพันธุ์" name="name" defaultValue={value("name")} errors={errors?.name} autoFocus={!initial} />
       <Field
         label="เพาะงอก"
         name="germinationDays"

@@ -82,23 +82,21 @@ export default async function TablesPage() {
                         return (
                           <li key={placement.id} className="py-2">
                             <p className="font-medium">
-                              <Link href={`/batches/${batch.id}`} className="link link-primary">
+                              <Link href={`/batches/${batch.id}?from=tables`} className="link link-primary">
                                 {varietyName.get(batch.varietyId)}
                               </Link>{" "}
                               · {formatCount(placement.plantCount)} ต้น
                             </p>
                             <p className="flex flex-wrap items-center gap-x-3 text-sm text-soft">
-                              <Meta icon={Sprout} label="เพาะ">
-                                {formatThaiDate(batch.sowDate)}
-                              </Meta>
+                              <Meta icon={Sprout}>เพาะ {formatThaiDate(batch.sowDate)}</Meta>
                               {due && left !== null && (
                                 left < 0 ? (
-                                  <Meta icon={AlarmClock} tone="error" label="เลยกำหนดเก็บ">
-                                    {-left} วัน
-                                  </Meta>
+                                  <span className="font-medium text-accent">
+                                    <Meta icon={AlarmClock}>เก็บช้าไป {-left} วัน</Meta>
+                                  </span>
                                 ) : (
-                                  <Meta icon={Scissors} label="เก็บเกี่ยว">
-                                    {left === 0 ? "วันนี้" : `อีก ${left} วัน (${formatThaiDate(due)})`}
+                                  <Meta icon={Scissors}>
+                                    {left === 0 ? "เก็บวันนี้" : `เก็บอีก ${left} วัน (${formatThaiDate(due)})`}
                                   </Meta>
                                 )
                               )}

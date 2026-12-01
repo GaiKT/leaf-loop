@@ -6,6 +6,7 @@ import * as z from "zod";
 import { getCurrentGrower } from "@/lib/dal";
 import { fromDbDate, todayInBangkok, toDbDate } from "@/lib/dates";
 import { db } from "@/lib/db";
+import { doneUrl } from "@/lib/done";
 import type { FormState } from "@/lib/form-state";
 import { lockBatch, lockTables, usedSlots } from "@/lib/placements-db";
 import { TransplantSchema } from "@/lib/schemas";
@@ -127,5 +128,5 @@ export async function completeTransplant(
   }
 
   revalidatePath("/", "layout");
-  redirect("/");
+  redirect(doneUrl({ kind: "transplant", plants: placed, batchId }));
 }

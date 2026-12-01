@@ -1,4 +1,4 @@
-import { Plus } from "lucide-react";
+import { ChevronRight, Plus } from "lucide-react";
 import Link from "next/link";
 import { BackLink } from "@/components/back-link";
 import { getCurrentGrower } from "@/lib/dal";
@@ -38,11 +38,9 @@ export default async function TablesSettingsPage() {
                 className="flex min-h-14 items-center justify-between gap-3 px-4 py-3"
               >
                 <span className="font-medium">{table.name}</span>
-                <span className="text-sm text-soft">
+                <span className="inline-flex items-center gap-2 text-sm text-soft">
                   {table.slotCount.toLocaleString("th-TH")} หลุม
-                  <span aria-hidden="true" className="ml-2 text-xl opacity-40">
-                    ›
-                  </span>
+                  <ChevronRight aria-hidden="true" className="size-5 shrink-0 text-faint" />
                 </span>
               </Link>
             </li>

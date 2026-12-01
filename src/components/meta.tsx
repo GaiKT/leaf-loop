@@ -8,22 +8,21 @@ export const STEP_ICON = {
 } as const satisfies Record<string, LucideIcon>;
 
 /**
- * An icon followed by a short value, e.g. a sprout and a date. The icon is decoration for sighted users;
- * `label` is what a screen reader reads in its place.
+ * An icon followed by a short value. Write the meaning in the value itself ("เก็บ จ. 14 ธ.ค."), not only
+ * the date: the icon is an accent, not the label. `label` is only for screen readers, where the visible
+ * text alone would not say what the value is (e.g. a bare table name).
  */
 export function Meta({
   icon: Icon,
   label,
-  tone,
   children,
 }: {
   icon: LucideIcon;
   label?: string;
-  tone?: "error";
   children: React.ReactNode;
 }) {
   return (
-    <span className={`inline-flex items-center gap-1.5 ${tone === "error" ? "text-error" : ""}`}>
+    <span className="inline-flex items-center gap-1.5">
       <Icon aria-hidden="true" className="size-4 shrink-0" strokeWidth={1.8} />
       {label && <span className="sr-only">{label}</span>}
       {children}

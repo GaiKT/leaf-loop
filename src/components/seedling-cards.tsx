@@ -16,29 +16,23 @@ function Row({ seedling, name, today }: { seedling: Seedling; name: string; toda
   return (
     <li className="py-2">
       <p className="font-medium">
-        <Link href={`/batches/${seedling.batchId}`} className="link link-primary">
+        <Link href={`/batches/${seedling.batchId}?from=tables`} className="link link-primary">
           {name}
         </Link>{" "}
         · {formatCount(seedling.plants)} ต้น
       </p>
       <p className="flex flex-wrap items-center gap-x-3 text-sm text-soft">
-        <Meta icon={Sprout} label="เพาะ">
-          {formatThaiDate(seedling.sowDate)}
-        </Meta>
+        <Meta icon={Sprout}>เพาะ {formatThaiDate(seedling.sowDate)}</Meta>
         {seedling.stage === "GERMINATION" ? (
-          <Meta icon={Leaf} label="ลงอนุบาลอีก">
-            {toNursery} วัน
-          </Meta>
+          <Meta icon={Leaf}>ลงอนุบาลอีก {toNursery} วัน</Meta>
         ) : seedling.kept ? (
           <span>เหลือจากการย้ายปลูก</span>
         ) : seedling.late ? (
-          <Meta icon={AlarmClock} tone="error" label="เลยกำหนดย้ายปลูก">
-            {-toTransplant} วัน
-          </Meta>
+          <span className="font-medium text-accent">
+            <Meta icon={AlarmClock}>ย้ายปลูกช้าไป {-toTransplant} วัน</Meta>
+          </span>
         ) : (
-          <Meta icon={Shovel} label="ย้ายปลูก">
-            {toTransplant === 0 ? "วันนี้" : `อีก ${toTransplant} วัน`}
-          </Meta>
+          <Meta icon={Shovel}>ย้ายปลูก{toTransplant === 0 ? "วันนี้" : `อีก ${toTransplant} วัน`}</Meta>
         )}
       </p>
       {!seedling.kept && (

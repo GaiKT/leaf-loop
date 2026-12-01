@@ -1,3 +1,4 @@
+import { AlarmClock } from "lucide-react";
 import Link from "next/link";
 import { Meta, STEP_ICON } from "@/components/meta";
 import { notFound } from "next/navigation";
@@ -44,14 +45,22 @@ export default async function TableDetailPage({ params }: { params: Promise<{ ta
   // Transplants still to come. Which Table they go on is only decided when the grower records them, so
   // show how much room this Table is expected to have on the day.
   const horizon = addDays(today, UPCOMING_DAYS);
+  // A late transplant can still be done today, so its room is counted for today; it is listed first.
   const upcoming = [
     ...schedule.tasks
       .filter((t) => t.kind === "TRANSPLANT" && t.dueDate <= horizon)
-      .map((t) => ({ key: `a-${t.kind === "TRANSPLANT" ? t.batchId : ""}`, varietyId: t.varietyId, date: t.dueDate, plants: t.plants, planned: false })),
+      .map((t) => ({
+        key: `a-${t.kind === "TRANSPLANT" ? t.batchId : ""}`,
+        varietyId: t.varietyId,
+        date: t.overdue ? today : t.dueDate,
+        lateDays: t.overdue ? daysBetween(t.dueDate, today) : 0,
+        plants: t.plants,
+        planned: false,
+      })),
     ...schedule.plannedBatches
       .filter((b) => b.transplantDate <= horizon && b.transplantDate >= today)
-      .map((b) => ({ key: `p-${b.varietyId}-${b.harvestWeek}`, varietyId: b.varietyId, date: b.transplantDate, plants: b.plantsToTransplant, planned: true })),
-  ].sort((a, b) => a.date.localeCompare(b.date));
+      .map((b) => ({ key: `p-${b.varietyId}-${b.harvestWeek}`, varietyId: b.varietyId, date: b.transplantDate, lateDays: 0, plants: b.plantsToTransplant, planned: true })),
+  ].sort((a, b) => a.date.localeCompare(b.date) || b.lateDays - a.lateDays);
 
   const percent = table.slotCount > 0 ? Math.min(100, (table.used / table.slotCount) * 100) : 0;
 
@@ -92,27 +101,23 @@ export default async function TableDetailPage({ params }: { params: Promise<{ ta
                 <li key={placement.id} className="card bg-base-100">
                   <div className="card-body gap-1 p-4">
                     <p className="font-medium">
-                      <Link href={`/batches/${batch.id}`} className="link link-primary">
+                      <Link href={`/batches/${batch.id}?from=tables`} className="link link-primary">
                         {varietyName.get(batch.varietyId)}
                       </Link>{" "}
                       · {formatCount(placement.plantCount)} ต้น
                     </p>
                     <p className="flex flex-wrap items-center gap-x-3 text-sm text-soft">
-                      <Meta icon={STEP_ICON.SOW} label="เพาะ">
-                        {formatThaiDate(batch.sowDate)}
-                      </Meta>
-                      <Meta icon={STEP_ICON.TRANSPLANT} label="ย้ายปลูก">
-                        {formatThaiDate(placement.transplantDate)}
-                      </Meta>
+                      <Meta icon={STEP_ICON.SOW}>เพาะ {formatThaiDate(batch.sowDate)}</Meta>
+                      <Meta icon={STEP_ICON.TRANSPLANT}>ย้ายปลูก {formatThaiDate(placement.transplantDate)}</Meta>
                     </p>
                     {task && left !== null && (
-                      <p className={`text-sm ${left < 0 ? "font-medium text-error" : "text-soft"}`}>
+                      <p className={`text-sm ${left < 0 ? "font-medium text-accent" : "text-soft"}`}>
                         {left < 0
-                          ? `เลยมา ${-left} วัน`
+                          ? `เก็บช้าไป ${-left} วัน`
                           : left === 0
                             ? "เก็บวันนี้"
                             : `เก็บ ${formatThaiDate(task.dueDate)} (อีก ${left} วัน)`}{" "}
-                        · คาด {formatKg(task.expectedKg)}
+                        · คาดว่าได้ {formatKg(task.expectedKg)}
                       </p>
                     )}
                   </div>
@@ -138,9 +143,15 @@ export default async function TableDetailPage({ params }: { params: Promise<{ ta
                       {varietyName.get(item.varietyId)} · {formatCount(item.plants)} ต้น
                       {item.planned && <span className="badge badge-ghost badge-sm ml-2">แผน</span>}
                     </p>
-                    <p className="text-sm text-soft">ย้ายปลูก {formatThaiDate(item.date)}</p>
+                    {item.lateDays > 0 ? (
+                      <p className="text-sm font-medium text-accent">
+                        <Meta icon={AlarmClock}>ช้าไป {item.lateDays} วัน ย้ายได้เลยวันนี้</Meta>
+                      </p>
+                    ) : (
+                      <p className="text-sm text-soft">ย้ายปลูก {formatThaiDate(item.date)}</p>
+                    )}
                     <p className={`text-sm ${free >= item.plants ? "text-soft" : "text-warning-content"}`}>
-                      วันนั้นว่าง {formatCount(Math.max(free, 0))} หลุม
+                      {item.lateDays > 0 ? "วันนี้" : "วันนั้น"}ว่าง {formatCount(Math.max(free, 0))} หลุม
                       {free < item.plants && " (ไม่พอทั้งรุ่น ต้องแบ่งโต๊ะ)"}
                     </p>
                   </div>

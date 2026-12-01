@@ -1,4 +1,4 @@
-import { Plus } from "lucide-react";
+import { ChevronRight, Plus } from "lucide-react";
 import Link from "next/link";
 import { BackLink } from "@/components/back-link";
 import { getCurrentGrower } from "@/lib/dal";
@@ -38,9 +38,7 @@ export default async function VarietiesSettingsPage() {
                     รอด {variety.survivalPercent}% · {variety.gramsPerPlant} กรัม/ต้น
                   </span>
                 </span>
-                <span aria-hidden="true" className="text-xl opacity-40">
-                  ›
-                </span>
+                <ChevronRight aria-hidden="true" className="size-5 shrink-0 text-faint" />
               </Link>
             </li>
           ))}

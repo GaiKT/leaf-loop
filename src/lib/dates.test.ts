@@ -1,5 +1,15 @@
 import { describe, expect, it } from "vitest";
-import { addDays, harvestDateForWeek, isIsoDate, mondayOf, todayInBangkok, weekdayOf } from "./dates";
+import {
+  addDays,
+  formatThaiDate,
+  formatThaiDateWithYear,
+  formatThaiMonth,
+  harvestDateForWeek,
+  isIsoDate,
+  mondayOf,
+  todayInBangkok,
+  weekdayOf,
+} from "./dates";
 
 describe("addDays", () => {
   it("crosses month and year boundaries in both directions", () => {
@@ -68,6 +78,35 @@ describe("isIsoDate", () => {
   it("rejects impossible dates and other formats without throwing", () => {
     for (const value of ["2026-02-30", "2027-02-29", "26/10/2026", "2026-1-5", "", "abc"]) {
       expect(isIsoDate(value)).toBe(false);
+    }
+  });
+});
+
+describe("Thai date formatting", () => {
+  it("writes a short weekday, the day and a short month", () => {
+    expect(formatThaiDate("2026-10-20")).toBe("อ. 20 ต.ค.");
+    expect(formatThaiDate("2026-12-14")).toBe("จ. 14 ธ.ค.");
+    expect(formatThaiDate("2027-01-03")).toBe("อา. 3 ม.ค.");
+  });
+
+  it("adds the Buddhist-era year", () => {
+    expect(formatThaiDateWithYear("2026-12-01")).toBe("อ. 1 ธ.ค. 2569");
+  });
+
+  it("names the month in full for the calendar title", () => {
+    expect(formatThaiMonth("2026-12-01")).toBe("ธันวาคม 2569");
+    expect(formatThaiMonth("2027-02-15")).toBe("กุมภาพันธ์ 2570");
+  });
+
+  it("matches what Intl writes for the short date, so the copy looks the same as before", () => {
+    for (const date of ["2026-10-20", "2026-12-14", "2027-01-03", "2027-05-29"]) {
+      const intl = new Date(`${date}T00:00:00Z`).toLocaleDateString("th-TH", {
+        weekday: "short",
+        day: "numeric",
+        month: "short",
+        timeZone: "UTC",
+      });
+      expect(formatThaiDate(date)).toBe(intl);
     }
   });
 });

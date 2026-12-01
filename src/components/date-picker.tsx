@@ -1,8 +1,17 @@
 "use client";
 
+import { ChevronLeft, ChevronRight } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { addDays, formatThaiDate, todayInBangkok, weekdayOf, type IsoDate } from "@/lib/dates";
+import {
+  addDays,
+  formatThaiDate,
+  formatThaiDateWithYear,
+  formatThaiMonth,
+  todayInBangkok,
+  weekdayOf,
+  type IsoDate,
+} from "@/lib/dates";
 
 // Weeks run Monday to Sunday, like the planning weeks in the rest of the app.
 const WEEKDAYS = ["จ", "อ", "พ", "พฤ", "ศ", "ส", "อา"];
@@ -17,11 +26,8 @@ function daysInMonth(date: IsoDate) {
 const nextMonth = (date: IsoDate) => addDays(monthStart(date), daysInMonth(date));
 const prevMonth = (date: IsoDate) => monthStart(addDays(monthStart(date), -1));
 
-const utc = (date: IsoDate) => new Date(`${date}T00:00:00Z`);
-const monthTitle = (date: IsoDate) =>
-  utc(date).toLocaleDateString("th-TH", { month: "long", year: "numeric", timeZone: "UTC" });
-const fullDate = (date: IsoDate) =>
-  utc(date).toLocaleDateString("th-TH", { weekday: "short", day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
+const monthTitle = formatThaiMonth;
+const fullDate = formatThaiDateWithYear;
 
 /**
  * A calendar in a bottom sheet in place of the browser's own date popup, which cannot be styled.
@@ -127,9 +133,9 @@ export function DatePicker({
                   aria-label="เดือนก่อน"
                   disabled={!!min && first <= monthStart(min)}
                   onClick={() => setView(prevMonth(view))}
-                  className="btn btn-ghost btn-circle"
+                  className="btn btn-ghost btn-circle size-11"
                 >
-                  ‹
+                  <ChevronLeft aria-hidden="true" className="size-5" strokeWidth={2} />
                 </button>
                 <p aria-live="polite" className="font-medium">
                   {monthTitle(first)}
@@ -139,9 +145,9 @@ export function DatePicker({
                   aria-label="เดือนถัดไป"
                   disabled={!!max && first >= monthStart(max)}
                   onClick={() => setView(nextMonth(view))}
-                  className="btn btn-ghost btn-circle"
+                  className="btn btn-ghost btn-circle size-11"
                 >
-                  ›
+                  <ChevronRight aria-hidden="true" className="size-5" strokeWidth={2} />
                 </button>
               </div>
 

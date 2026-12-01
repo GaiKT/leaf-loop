@@ -50,14 +50,46 @@ export function toDbDate(date: IsoDate): Date {
   return new Date(`${date}T00:00:00.000Z`);
 }
 
+// Thai names are spelled out here rather than taken from Intl: Node and the browser ship different ICU data
+// (e.g. "อ." on the server, "อังคาร" in Chrome once a year is added), and a date rendered on both sides
+// must read the same or React reports a hydration mismatch.
+const WEEKDAY_SHORT = ["อา.", "จ.", "อ.", "พ.", "พฤ.", "ศ.", "ส."];
+const MONTH_SHORT = ["ม.ค.", "ก.พ.", "มี.ค.", "เม.ย.", "พ.ค.", "มิ.ย.", "ก.ค.", "ส.ค.", "ก.ย.", "ต.ค.", "พ.ย.", "ธ.ค."];
+const MONTH_LONG = [
+  "มกราคม",
+  "กุมภาพันธ์",
+  "มีนาคม",
+  "เมษายน",
+  "พฤษภาคม",
+  "มิถุนายน",
+  "กรกฎาคม",
+  "สิงหาคม",
+  "กันยายน",
+  "ตุลาคม",
+  "พฤศจิกายน",
+  "ธันวาคม",
+];
+
+function parts(date: IsoDate) {
+  const [year, month, day] = date.split("-").map(Number);
+  return { buddhistYear: year + 543, month: month - 1, day };
+}
+
 /** e.g. "จ. 20 ต.ค." */
 export function formatThaiDate(date: IsoDate) {
-  return new Date(toEpochDay(date) * MS_PER_DAY).toLocaleDateString("th-TH", {
-    weekday: "short",
-    day: "numeric",
-    month: "short",
-    timeZone: "UTC",
-  });
+  const { month, day } = parts(date);
+  return `${WEEKDAY_SHORT[weekdayOf(date)]} ${day} ${MONTH_SHORT[month]}`;
+}
+
+/** e.g. "อ. 1 ธ.ค. 2569", in the Buddhist era. */
+export function formatThaiDateWithYear(date: IsoDate) {
+  return `${formatThaiDate(date)} ${parts(date).buddhistYear}`;
+}
+
+/** e.g. "ธันวาคม 2569", in the Buddhist era. */
+export function formatThaiMonth(date: IsoDate) {
+  const { buddhistYear, month } = parts(date);
+  return `${MONTH_LONG[month]} ${buddhistYear}`;
 }
 
 /** True only for a real calendar date written as YYYY-MM-DD (so not 2026-02-30). Never throws. */

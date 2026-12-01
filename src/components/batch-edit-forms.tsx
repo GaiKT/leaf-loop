@@ -72,7 +72,7 @@ export function SowEditForm({
         errors={errors?.sowDate}
       />
       <Result state={state} />
-      <button type="submit" disabled={pending} aria-busy={pending} className="btn btn-primary w-full">
+      <button type="submit" disabled={pending} aria-busy={pending} className="btn btn-soft btn-primary h-12 w-full">
         {pending ? "กำลังบันทึก…" : "บันทึก"}
       </button>
     </form>
@@ -174,7 +174,7 @@ export function PlacementEditForm({
           </>
         )}
         <Result state={state} />
-        <button type="submit" disabled={pending} aria-busy={pending} className="btn btn-primary w-full">
+        <button type="submit" disabled={pending} aria-busy={pending} className="btn btn-soft btn-primary h-12 w-full">
           {pending ? "กำลังบันทึก…" : "บันทึก"}
         </button>
       </form>

@@ -31,7 +31,8 @@ export function TableForm({
         defaultValue={state?.values?.name ?? initial?.name}
         errors={errors?.name}
         hint="เช่น โต๊ะ A"
-        autoFocus
+        // Only a new table: on the edit page the keyboard would pop up when someone came just to look.
+        autoFocus={!initial}
       />
       <Field
         label="จำนวนหลุม"

@@ -1,11 +1,15 @@
+import { AlarmClock } from "lucide-react";
 import { notFound } from "next/navigation";
 import { completeSow, skipSow } from "@/app/actions/sow";
 import { BackLink } from "@/components/back-link";
+import { Meta, STEP_ICON } from "@/components/meta";
 import { SowForm } from "@/components/sow-form";
+import { SubmitButton } from "@/components/submit-button";
 import { getCurrentGrower } from "@/lib/dal";
-import { formatThaiDate } from "@/lib/dates";
+import { addDays, daysBetween, formatThaiDate } from "@/lib/dates";
 import { loadFarmPlan } from "@/lib/farm-plan";
 import { formatCount } from "@/lib/format";
+import { harvestDayFor } from "@/lib/schedule";
 
 export default async function SowPage({
   params,
@@ -24,15 +28,34 @@ export default async function SowPage({
   // Gone once it has been sown or skipped (for instance after pressing back), so there is nothing to record.
   if (!variety || !planned) notFound();
 
+  // Sown today, a late Batch is ready after its own Harvest Day and comes off on a later one.
+  const lateDays = planned.sowDate < today ? daysBetween(planned.sowDate, today) : 0;
+  const harvestIfSownToday = harvestDayFor(
+    addDays(today, variety.germinationDays + variety.nurseryDays + variety.growOutDays),
+    planned.harvestWeek,
+    input.harvestWeekday,
+  );
+
   return (
     <section className="space-y-4">
       <BackLink href="/">วันนี้</BackLink>
       <div>
         <h1 className="text-2xl font-medium">เพาะ {variety.name}</h1>
-        <p className="text-sm text-soft">
-          เก็บ {formatThaiDate(planned.harvestDate)} · ควรเพาะ {formatThaiDate(planned.sowDate)}
+        <p className="flex flex-wrap gap-x-3 text-sm text-soft">
+          <Meta icon={STEP_ICON.HARVEST}>รุ่นเก็บ {formatThaiDate(planned.harvestDate)}</Meta>
+          <Meta icon={STEP_ICON.SOW}>ควรเพาะ {formatThaiDate(planned.sowDate)}</Meta>
         </p>
       </div>
+
+      {lateDays > 0 && (
+        <div role="note" className="alert alert-warning alert-soft items-start">
+          <AlarmClock aria-hidden="true" className="mt-0.5 size-5 shrink-0" strokeWidth={1.8} />
+          <p>
+            ช้าไป {lateDays} วัน ถ้าเพาะวันนี้ จะได้เก็บ <strong>{formatThaiDate(harvestIfSownToday)}</strong> แทน{" "}
+            {formatThaiDate(planned.harvestDate)}
+          </p>
+        </div>
+      )}
 
       <div className="card bg-base-100">
         <div className="card-body">
@@ -47,20 +70,12 @@ export default async function SowPage({
         </div>
       </div>
 
-      <details className="collapse collapse-arrow bg-base-100">
-        <summary className="collapse-title font-medium">ข้ามสัปดาห์นี้</summary>
-        <div className="collapse-content space-y-3">
-          <p className="text-sm">
-            ข้ามสัปดาห์ที่เก็บ {formatThaiDate(planned.harvestDate)} จะไม่เพาะ และไม่มีผักสัปดาห์นั้น
-            เลิกข้ามได้ที่ ตั้งค่า › เป้าผลผลิต
-          </p>
-          <form action={skipSow.bind(null, varietyId, week)}>
-            <button type="submit" className="btn btn-outline w-full">
-              ข้ามเลย
-            </button>
-          </form>
-        </div>
-      </details>
+      <form action={skipSow.bind(null, varietyId, week)} className="space-y-1">
+        <SubmitButton className="btn btn-outline h-12 w-full">ข้ามรุ่นนี้</SubmitButton>
+        <p className="text-center text-xs text-soft">
+          ไม่เพาะ สัปดาห์ {formatThaiDate(planned.harvestDate)} จะไม่มีผัก · เลิกข้ามได้ที่ ตั้งค่า › เป้าผลผลิต
+        </p>
+      </form>
     </section>
   );
 }

@@ -1,7 +1,8 @@
+import { ChevronRight } from "lucide-react";
 import Link from "next/link";
 import { BackLink } from "@/components/back-link";
 import { getCurrentGrower } from "@/lib/dal";
-import { mondayOf } from "@/lib/dates";
+import { formatThaiDate, harvestDateForWeek, mondayOf } from "@/lib/dates";
 import { loadFarmPlan } from "@/lib/farm-plan";
 import { formatKg } from "@/lib/format";
 
@@ -25,15 +26,15 @@ export default async function TargetsPage() {
             const current = input.targets
               .filter((t) => t.varietyId === variety.id && t.effectiveWeek <= thisWeek)
               .at(-1);
-            const hasLater = input.targets.some(
+            const next = input.targets.find(
               (t) => t.varietyId === variety.id && t.effectiveWeek > thisWeek,
             );
-            const detail =
-              current && current.kgPerWeek > 0
-                ? `${formatKg(current.kgPerWeek)} ต่อสัปดาห์`
-                : current
-                  ? "หยุดปลูก"
-                  : "ยังไม่ตั้งเป้า";
+            const amount = (kg: number) => (kg > 0 ? `${formatKg(kg)} ต่อสัปดาห์` : "หยุดปลูก");
+            const detail = current
+              ? `${amount(current.kgPerWeek)}${next ? " · มีเป้าใหม่รออยู่" : ""}`
+              : next
+                ? `${amount(next.kgPerWeek)} เริ่มรุ่นเก็บ ${formatThaiDate(harvestDateForWeek(next.effectiveWeek, input.harvestWeekday))}`
+                : "ยังไม่ตั้งเป้า";
             return (
               <li key={variety.id}>
                 <Link
@@ -42,14 +43,9 @@ export default async function TargetsPage() {
                 >
                   <span>
                     <span className="block font-medium">{variety.name}</span>
-                    <span className="block text-sm text-soft">
-                      {detail}
-                      {hasLater && " · มีเป้าใหม่รออยู่"}
-                    </span>
+                    <span className="block text-sm text-soft">{detail}</span>
                   </span>
-                  <span aria-hidden="true" className="text-xl opacity-40">
-                    ›
-                  </span>
+                  <ChevronRight aria-hidden="true" className="size-5 shrink-0 text-faint" />
                 </Link>
               </li>
             );

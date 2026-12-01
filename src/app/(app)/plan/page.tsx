@@ -6,47 +6,45 @@ import { loadFarmPlan } from "@/lib/farm-plan";
 import { formatCount, formatKg } from "@/lib/format";
 import type { WeekBatchLine, WeekPlan } from "@/lib/schedule";
 
+// "เพาะไม่ทัน" is the same words Today uses for a missed sow.
 const KIND = {
   PLANNED: { label: "แผน", badge: "badge-ghost" },
-  MISSED: { label: "ยังไม่เพาะ", badge: "badge-error badge-soft" },
+  MISSED: { label: "เพาะไม่ทัน", badge: "badge-accent badge-soft" },
   ACTIVE: { label: "กำลังปลูก", badge: "badge-primary badge-soft" },
   CLOSED: { label: "เก็บแล้ว", badge: "badge-neutral badge-soft" },
 } as const;
 
-function Line({ line, name }: { line: WeekBatchLine; name: string }) {
+/** One Batch in a week. The Variety's name is already the heading above, so it is not repeated here. */
+function Line({ line }: { line: WeekBatchLine }) {
   const kind = KIND[line.kind];
   // A missed sow links to its Sow page, where it can still be sown late or skipped.
-  const href = line.batchId
-    ? `/batches/${line.batchId}`
+  const link = line.batchId
+    ? { href: `/batches/${line.batchId}`, label: "ดูรุ่น" }
     : line.kind === "MISSED"
-      ? `/sow/${line.varietyId}/${line.harvestWeek}`
+      ? { href: `/sow/${line.varietyId}/${line.harvestWeek}`, label: "เพาะช้า" }
       : null;
   return (
     <li className="flex items-start justify-between gap-3 py-2">
-      <div className="min-w-0">
-        <p className="flex flex-wrap items-center gap-2 font-medium">
-          {href ? (
-            <Link href={href} className="link link-primary">
-              {name}
-            </Link>
-          ) : (
-            name
-          )}
-          <span className={`badge badge-sm ${kind.badge}`}>{kind.label}</span>
-        </p>
+      <div className="min-w-0 space-y-1">
+        <span className={`badge badge-sm ${kind.badge}`}>{kind.label}</span>
         <p className="flex flex-wrap items-center gap-x-3 text-sm text-soft">
-          <Meta icon={STEP_ICON.SOW} label="เพาะ">
-            {formatThaiDate(line.sowDate)}
+          <Meta icon={STEP_ICON.SOW}>
+            {line.kind === "MISSED" ? "ควรเพาะ" : "เพาะ"} {formatThaiDate(line.sowDate)}
           </Meta>
-          <Meta icon={STEP_ICON.TRANSPLANT} label="ย้ายปลูก">
-            {formatThaiDate(line.transplantDate)}
-          </Meta>
-          <Meta icon={STEP_ICON.HARVEST} label={line.actual ? "เก็บเมื่อ" : "จะเก็บ"}>
-            {formatThaiDate(line.harvestDate)}
+          <Meta icon={STEP_ICON.TRANSPLANT}>ย้ายปลูก {formatThaiDate(line.transplantDate)}</Meta>
+          <Meta icon={STEP_ICON.HARVEST}>
+            {line.actual ? "เก็บเมื่อ" : "เก็บ"} {formatThaiDate(line.harvestDate)}
           </Meta>
         </p>
       </div>
-      <p className="shrink-0 font-semibold">{formatKg(line.kg)}</p>
+      <div className="shrink-0 text-right">
+        <p className="font-semibold">{formatKg(line.kg)}</p>
+        {link && (
+          <Link href={link.href} className="btn btn-ghost btn-sm -mr-3 h-11 text-primary">
+            {link.label}
+          </Link>
+        )}
+      </div>
     </li>
   );
 }
@@ -63,6 +61,8 @@ export default async function PlanPage() {
   const byWeek = new Map<string, WeekPlan[]>();
   for (const row of schedule.weeks) byWeek.set(row.week, [...(byWeek.get(row.week) ?? []), row]);
   const weeks = [...byWeek.keys()].sort();
+  // This week opens by itself; with nothing this week, the next week that has something does instead.
+  const openWeek = weeks.find((w) => w >= thisWeek);
 
   const overWeeks = schedule.slotForecast.filter((s) => s.over);
 
@@ -112,14 +112,12 @@ export default async function PlanPage() {
             <li key={week}>
               <details
                 className={`collapse collapse-arrow bg-base-100 ${slots?.over ? "border border-error" : ""}`}
-                open={current}
+                open={week === openWeek}
               >
                 <summary className="collapse-title min-h-0 px-4 py-3">
                   <span className="flex items-baseline justify-between gap-2 pr-6">
                     <span className="font-medium">
-                      <Meta icon={STEP_ICON.HARVEST} label="เก็บเกี่ยว">
-                        {formatThaiDate(rows[0].harvestDate)}
-                      </Meta>
+                      <Meta icon={STEP_ICON.HARVEST}>เก็บ {formatThaiDate(rows[0].harvestDate)}</Meta>
                       {current && <span className="badge badge-primary badge-sm ml-2">สัปดาห์นี้</span>}
                     </span>
                     <span className="shrink-0 whitespace-nowrap text-sm">
@@ -127,7 +125,7 @@ export default async function PlanPage() {
                     </span>
                   </span>
                   <span className="mt-1 flex flex-wrap items-center gap-2 text-xs text-soft">
-                    <span>{past ? "ได้จริง / เป้า" : "คาด / เป้า"}</span>
+                    <span>{past ? "ได้จริง / เป้า" : "คาดว่าได้ / เป้า"}</span>
                     {shortfallKg > 0 && (
                       <span className="badge badge-warning badge-sm">ขาด {formatKg(shortfallKg)}</span>
                     )}
@@ -140,7 +138,7 @@ export default async function PlanPage() {
                       <p className="text-sm font-semibold">
                         {names.get(row.varietyId)}{" "}
                         <span className="font-normal text-soft">
-                          เป้า {formatKg(row.targetKg)} · {past ? "ได้" : "คาด"} {formatKg(row.expectedKg)}
+                          เป้า {formatKg(row.targetKg)} · {past ? "ได้จริง" : "คาดว่าได้"} {formatKg(row.expectedKg)}
                         </span>
                       </p>
                       {row.lines.length === 0 ? (
@@ -148,7 +146,7 @@ export default async function PlanPage() {
                       ) : (
                         <ul className="divide-y divide-base-300">
                           {row.lines.map((line, i) => (
-                            <Line key={`${line.batchId ?? "plan"}-${line.harvestDate}-${i}`} line={line} name={names.get(line.varietyId) ?? ""} />
+                            <Line key={`${line.batchId ?? "plan"}-${line.harvestDate}-${i}`} line={line} />
                           ))}
                         </ul>
                       )}
@@ -156,7 +154,7 @@ export default async function PlanPage() {
                   ))}
                   {slots && (
                     <p className={`text-sm ${slots.over ? "font-medium text-error" : "text-soft"}`}>
-                      ใช้หลุมสูงสุด {formatCount(slots.peak)} / {formatCount(slots.capacity)}
+                      สัปดาห์นี้ใช้หลุมมากสุด {formatCount(slots.peak)} จาก {formatCount(slots.capacity)} หลุม
                     </p>
                   )}
                 </div>

@@ -59,7 +59,7 @@ export default async function SettingsPage() {
         <Row Icon={KeyRound} href="/change-password" title="เปลี่ยนรหัสผ่าน" detail="ตั้งรหัสใหม่" />
       </div>
       <form action={logout}>
-        <button type="submit" className="btn btn-outline btn-lg w-full">
+        <button type="submit" className="btn btn-ghost h-12 w-full text-soft">
           <LogOut aria-hidden="true" className="size-5" />
           ออกจากระบบ
         </button>

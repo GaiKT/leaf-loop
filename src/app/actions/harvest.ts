@@ -6,6 +6,7 @@ import * as z from "zod";
 import { getCurrentGrower } from "@/lib/dal";
 import { fromDbDate, todayInBangkok, toDbDate } from "@/lib/dates";
 import { db } from "@/lib/db";
+import { doneUrl } from "@/lib/done";
 import type { FormState } from "@/lib/form-state";
 import { lockBatch } from "@/lib/placements-db";
 import { HarvestSchema } from "@/lib/schemas";
@@ -77,5 +78,5 @@ export async function completeHarvest(
   }
 
   revalidatePath("/", "layout");
-  redirect("/");
+  redirect(doneUrl({ kind: "harvest", kg: parsed.data.harvestKg, batchId: owned.batchId }));
 }

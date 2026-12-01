@@ -1,14 +1,31 @@
+import { Shovel } from "lucide-react";
+import Link from "next/link";
 import { notFound } from "next/navigation";
 import { editPlacement, editSow, undoHarvest } from "@/app/actions/batches";
 import { BackLink } from "@/components/back-link";
 import { PlacementEditForm, SowEditForm } from "@/components/batch-edit-forms";
 import { getCurrentGrower } from "@/lib/dal";
-import { formatThaiDate } from "@/lib/dates";
+import { formatThaiDate, harvestDateForWeek } from "@/lib/dates";
 import { loadFarmPlan } from "@/lib/farm-plan";
 import { formatCount, formatKg } from "@/lib/format";
 
-export default async function BatchPage({ params }: { params: Promise<{ batchId: string }> }) {
+// Where the page was opened from, so "back" returns there. Anything unknown goes back to the Plan.
+const BACK = {
+  today: { href: "/", label: "วันนี้" },
+  tables: { href: "/tables", label: "โต๊ะ" },
+  plan: { href: "/plan", label: "แผน" },
+} as const;
+
+export default async function BatchPage({
+  params,
+  searchParams,
+}: {
+  params: Promise<{ batchId: string }>;
+  searchParams: Promise<{ [key: string]: string | string[] | undefined }>;
+}) {
   const { batchId } = await params;
+  const { from } = await searchParams;
+  const back = BACK[from === "today" || from === "tables" ? from : "plan"];
   const grower = await getCurrentGrower();
   if (!grower) return null;
 
@@ -18,23 +35,35 @@ export default async function BatchPage({ params }: { params: Promise<{ batchId:
 
   const variety = input.varieties.find((v) => v.id === batch.varietyId);
   const tableChoices = tables.map((t) => ({ id: t.id, name: t.name }));
+  // Seedlings still waiting in the nursery: none moved yet, or some kept back after a partial transplant.
+  const toTransplant = batch.status === "ACTIVE" && batch.nurseryRemaining !== 0;
+  const stage =
+    batch.status === "CLOSED"
+      ? { label: "เก็บแล้ว", badge: "badge-neutral badge-soft" }
+      : batch.placements.length === 0
+        ? { label: "ยังไม่ลงโต๊ะ", badge: "badge-accent badge-soft" }
+        : { label: "อยู่บนโต๊ะ", badge: "badge-primary badge-soft" };
 
   return (
     <section className="space-y-5">
       <div>
-        <BackLink href="/plan">แผน</BackLink>
+        <BackLink href={back.href}>{back.label}</BackLink>
         <h1 className="text-2xl font-medium">
-          {variety?.name}{" "}
-          <span className={`badge ${batch.status === "CLOSED" ? "badge-neutral badge-soft" : "badge-primary badge-soft"}`}>
-            {batch.status === "CLOSED" ? "เก็บแล้ว" : "กำลังปลูก"}
-          </span>
+          {variety?.name} <span className={`badge ${stage.badge}`}>{stage.label}</span>
         </h1>
         <p className="text-sm text-soft">
-          เก็บสัปดาห์ {formatThaiDate(batch.harvestWeek)}
+          รุ่นเก็บ {formatThaiDate(harvestDateForWeek(batch.harvestWeek, input.harvestWeekday))}
           {batch.nurseryRemaining !== null && batch.nurseryRemaining > 0 &&
             ` · เหลืออนุบาล ${formatCount(batch.nurseryRemaining)} ต้น`}
         </p>
       </div>
+
+      {toTransplant && (
+        <Link href={`/transplant/${batch.id}`} className="btn btn-primary h-12 w-full">
+          <Shovel aria-hidden="true" className="size-5" strokeWidth={1.8} />
+          บันทึกย้ายปลูก
+        </Link>
+      )}
 
       <div className="card bg-base-100">
         <div className="card-body gap-3">

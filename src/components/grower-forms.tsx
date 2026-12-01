@@ -72,26 +72,36 @@ export function GrowerActions({
       {state?.values?.tempPassword && <TemporaryPassword password={state.values.tempPassword} />}
 
       <div className="flex flex-wrap gap-2">
-        <button
-          type="button"
-          disabled={pending} aria-busy={pending}
-          className="btn btn-outline btn-sm"
-          onClick={() => startTransition(async () => setState(await resetAction()))}
-        >
-          <KeyRound aria-hidden="true" className="size-4" />
-          รีเซ็ตรหัส
-        </button>
+        {/* Asks first, like deleting: a reset locks the co-worker out of their current password at once. */}
         <details className="dropdown">
-          <summary className="btn btn-outline btn-error btn-sm">
+          <summary className="btn btn-outline h-11">
+            <KeyRound aria-hidden="true" className="size-4" />
+            รีเซ็ตรหัส
+          </summary>
+          <div className="dropdown-content z-10 mt-2 w-[min(16rem,calc(100vw-3rem))] space-y-2 rounded-box bg-base-100 p-3 shadow">
+            <p className="text-sm">รหัสเดิมของ {username} จะใช้ไม่ได้ทันที แล้วได้รหัสชั่วคราวไปบอกเขา</p>
+            <button
+              type="button"
+              disabled={pending} aria-busy={pending}
+              className="btn btn-primary h-11 w-full"
+              onClick={() => startTransition(async () => setState(await resetAction()))}
+            >
+              <KeyRound aria-hidden="true" className="size-4" />
+              รีเซ็ตเลย
+            </button>
+          </div>
+        </details>
+        <details className="dropdown dropdown-end">
+          <summary className="btn btn-outline btn-error h-11">
             <Trash2 aria-hidden="true" className="size-4" />
             ลบบัญชี
           </summary>
-          <div className="dropdown-content z-10 mt-2 w-64 space-y-2 rounded-box bg-base-100 p-3 shadow">
+          <div className="dropdown-content z-10 mt-2 w-[min(16rem,calc(100vw-3rem))] space-y-2 rounded-box bg-base-100 p-3 shadow">
             <p className="text-sm">ลบ {username} แล้วเขาจะเข้าไม่ได้อีก</p>
             <button
               type="button"
               disabled={pending} aria-busy={pending}
-              className="btn btn-error btn-sm w-full"
+              className="btn btn-error h-11 w-full"
               onClick={() => startTransition(async () => setState(await deleteAction()))}
             >
               <Trash2 aria-hidden="true" className="size-4" />
