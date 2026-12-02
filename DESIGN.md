@@ -1,0 +1,428 @@
+---
+version: alpha
+name: Leaf Loop
+description: >
+  A calm, outdoor-legible planting tool for small hydroponic farms, used one-handed on a phone between
+  the nursery trays and the NFT tables. The page is oat paper lit by two faint washes, sage from the top
+  left and honey from the bottom right. Cards float on it as round white boards with a green-tinted
+  shadow, and every control is a pill. Ink is a deep forest green, never black. Moss green means "do
+  this", clay means "this is late", honey means "watch out". The one typeface, Mitr, is set light for
+  reading and only gets heavier where a number or an action needs it. Copy is short, casual Thai, the
+  way growers talk to each other on the farm.
+colors:
+  canvas: "#F3F5E9"
+  surface-card: "#FDFDF8"
+  hairline: "#DFE6D6"
+  glow-sage: "#D5EDC9"
+  glow-honey: "#FCE9C2"
+  ink: "#152F1F"
+  ink-soft: "#455848"
+  ink-faint: "#5D6E60"
+  primary: "#30693B"
+  primary-pressed: "#124920"
+  on-primary: "#F7FAEF"
+  secondary: "#AFC798"
+  on-secondary: "#1A3520"
+  late: "#AA5D32"
+  on-late: "#FEF7F2"
+  neutral: "#243928"
+  on-neutral: "#F0F3E8"
+  success: "#388447"
+  warning: "#EBC166"
+  on-warning: "#472D00"
+  error: "#B6443A"
+  on-error: "#FFF6F5"
+  info: "#388698"
+typography:
+  stat:
+    fontFamily: "Mitr"
+    fontSize: 30px
+    fontWeight: 600
+    lineHeight: 1.2
+    letterSpacing: 0px
+  headline:
+    fontFamily: "Mitr"
+    fontSize: 24px
+    fontWeight: 500
+    lineHeight: 1.4
+    letterSpacing: 0px
+  title:
+    fontFamily: "Mitr"
+    fontSize: 16px
+    fontWeight: 500
+    lineHeight: 1.4
+    letterSpacing: 0px
+  body:
+    fontFamily: "Mitr"
+    fontSize: 16px
+    fontWeight: 300
+    lineHeight: 1.7
+    letterSpacing: 0px
+  input:
+    fontFamily: "Mitr"
+    fontSize: 16px
+    fontWeight: 400
+    lineHeight: 1.7
+    letterSpacing: 0px
+  label:
+    fontFamily: "Mitr"
+    fontSize: 14px
+    fontWeight: 500
+    lineHeight: 1.7
+    letterSpacing: 0px
+  meta:
+    fontFamily: "Mitr"
+    fontSize: 14px
+    fontWeight: 300
+    lineHeight: 1.7
+    letterSpacing: 0px
+  hint:
+    fontFamily: "Mitr"
+    fontSize: 12px
+    fontWeight: 300
+    lineHeight: 1.7
+    letterSpacing: 0px
+  button:
+    fontFamily: "Mitr"
+    fontSize: 14px
+    fontWeight: 500
+    lineHeight: 1
+    letterSpacing: 0px
+  button-lg:
+    fontFamily: "Mitr"
+    fontSize: 18px
+    fontWeight: 500
+    lineHeight: 1
+    letterSpacing: 0px
+  tab:
+    fontFamily: "Mitr"
+    fontSize: 12px
+    fontWeight: 300
+    lineHeight: 1.4
+    letterSpacing: 0px
+rounded:
+  field: 16px
+  box: 24px
+  full: 9999px
+spacing:
+  base: 4px
+  tight: 8px
+  meta-gap: 12px
+  gutter: 16px
+  card: 16px
+  card-roomy: 20px
+  section: 20px
+  tab-clearance: 128px
+  column: 576px
+components:
+  button-primary:
+    backgroundColor: "{colors.primary}"
+    textColor: "{colors.on-primary}"
+    typography: "{typography.button}"
+    rounded: "{rounded.full}"
+    height: 48px
+    padding: 0 16px
+  button-primary-lg:
+    backgroundColor: "{colors.primary}"
+    textColor: "{colors.on-primary}"
+    typography: "{typography.button-lg}"
+    rounded: "{rounded.full}"
+    height: 48px
+    padding: 0 20px
+  button-primary-soft:
+    backgroundColor: "{colors.primary}"
+    textColor: "{colors.primary}"
+    typography: "{typography.button}"
+    rounded: "{rounded.full}"
+    height: 48px
+    padding: 0 16px
+  button-outline:
+    backgroundColor: "{colors.surface-card}"
+    textColor: "{colors.ink}"
+    typography: "{typography.button}"
+    rounded: "{rounded.full}"
+    height: 48px
+    padding: 0 16px
+  button-ghost:
+    backgroundColor: "{colors.surface-card}"
+    textColor: "{colors.ink}"
+    typography: "{typography.button}"
+    rounded: "{rounded.full}"
+    height: 48px
+    padding: 0 16px
+  button-danger:
+    backgroundColor: "{colors.error}"
+    textColor: "{colors.on-error}"
+    typography: "{typography.button}"
+    rounded: "{rounded.full}"
+    height: 44px
+    padding: 0 16px
+  card:
+    backgroundColor: "{colors.surface-card}"
+    textColor: "{colors.ink}"
+    typography: "{typography.body}"
+    rounded: "{rounded.box}"
+    padding: "{spacing.card}"
+  card-link:
+    backgroundColor: "{colors.surface-card}"
+    textColor: "{colors.ink}"
+    typography: "{typography.body}"
+    rounded: "{rounded.box}"
+    padding: "{spacing.card-roomy}"
+  input:
+    backgroundColor: "{colors.surface-card}"
+    textColor: "{colors.ink}"
+    typography: "{typography.input}"
+    rounded: "{rounded.field}"
+    height: 48px
+    padding: 0 16px
+  field-label:
+    textColor: "{colors.ink}"
+    typography: "{typography.label}"
+  meta:
+    textColor: "{colors.ink-soft}"
+    typography: "{typography.meta}"
+  badge:
+    backgroundColor: "{colors.primary}"
+    textColor: "{colors.primary}"
+    typography: "{typography.meta}"
+    rounded: "{rounded.full}"
+    padding: 0 8px
+  alert-warning:
+    backgroundColor: "{colors.warning}"
+    textColor: "{colors.on-warning}"
+    typography: "{typography.meta}"
+    rounded: "{rounded.box}"
+    padding: "{spacing.card}"
+  alert-success:
+    backgroundColor: "{colors.success}"
+    textColor: "{colors.success}"
+    typography: "{typography.body}"
+    rounded: "{rounded.box}"
+    padding: "{spacing.card}"
+  alert-error:
+    backgroundColor: "{colors.error}"
+    textColor: "{colors.error}"
+    typography: "{typography.meta}"
+    rounded: "{rounded.box}"
+    padding: "{spacing.card}"
+  meter:
+    backgroundColor: "{colors.hairline}"
+    textColor: "{colors.primary}"
+    rounded: "{rounded.full}"
+    height: 10px
+  header-pill:
+    backgroundColor: "{colors.surface-card}"
+    textColor: "{colors.ink}"
+    typography: "{typography.title}"
+    rounded: "{rounded.full}"
+    padding: "{spacing.tight}"
+  tab-bar:
+    backgroundColor: "{colors.surface-card}"
+    textColor: "{colors.ink-soft}"
+    typography: "{typography.tab}"
+    rounded: "{rounded.full}"
+    padding: 6px
+  tab-active:
+    backgroundColor: "{colors.primary}"
+    textColor: "{colors.primary}"
+    typography: "{typography.tab}"
+    rounded: "{rounded.full}"
+    height: 56px
+  back-link:
+    textColor: "{colors.primary}"
+    typography: "{typography.meta}"
+    height: 44px
+  skeleton:
+    backgroundColor: "{colors.hairline}"
+    rounded: "{rounded.box}"
+---
+
+## Overview
+
+Leaf Loop tells a grower what to do on the farm today and keeps every week's harvest on target. It is
+an Operate surface: people open it many times a day, often in sunlight, with wet hands, holding a
+seedling tray in the other hand. So the design is about being read at a glance and tapped without
+looking twice. Brand shows up in material and colour, never in decoration that slows the task.
+
+The visual world is a potting bench: oat paper, moss, sage leaves, terracotta clay and honey. Every
+colour is mixed in OKLCH and leans green, so the page never turns grey or clinical. Shapes are soft and
+round: cards are big rounded boards, and buttons, badges, tabs and the header are all pills. The only
+decoration is the light itself: two blurred washes on the page, and one sage blob in the header corner.
+
+Copy is part of the design. Thai, short, casual and direct: "ช้าไป 3 วัน", "เพาะช้า", "ข้ามรุ่นนี้".
+Each screen says what happened and where to go next. Domain words come from `CONTEXT.md` and are used
+the same way on every screen: โต๊ะ, หลุม, รุ่น, เป้าผลผลิต, คนในฟาร์ม.
+
+**Key Characteristics:**
+- One column, phone first, centred at most {spacing.column} wide on bigger screens.
+- Floating pill header at the top and a floating pill tab bar at the bottom. Content scrolls between them.
+- Green means act, clay means late, honey means a warning, red is kept for errors and destructive actions.
+- Mitr everywhere, light (300) for reading, 500 for labels and actions, 600 only for the big number.
+- Every date and number carries a word ("เก็บ จ. 14 ธ.ค.", "5.1 กก."). Icons are accents, never the label.
+- One primary button per screen. Everything else is soft, outline or ghost.
+- Motion is quick and settles without bouncing. Reduced motion is honoured everywhere.
+
+## Colors
+
+The theme is daisyUI's `farm` theme in `src/app/globals.css`. Token names below are roles; the daisyUI
+name each maps to is given where it differs. Source values are OKLCH; hex here is the sRGB conversion.
+
+### Brand & Accent
+- **Moss** ({colors.primary} — #30693B): daisyUI `primary`. The colour of doing: primary buttons, links, the active tab, meters on track. Dark enough to carry {colors.on-primary} text at well over 4.5:1.
+- **Moss pressed** ({colors.primary-pressed} — #124920): hover state for text links.
+- **On moss** ({colors.on-primary} — #F7FAEF): text and icons on moss.
+- **Sage** ({colors.secondary} — #AFC798): daisyUI `secondary`. Friendly fill for the account avatar, the header blob and the top of the loading bar. Never used for text.
+- **On sage** ({colors.on-secondary} — #1A3520): text on sage.
+- **Clay** ({colors.late} — #AA5D32): daisyUI `accent`. Means "late" and nothing else: "ช้าไป N วัน", the missed-sow badge, a late step badge. It is warm and noticeable without reading as blame, which red did.
+- **On clay** ({colors.on-late} — #FEF7F2): text on solid clay.
+
+### Surface
+- **Canvas** ({colors.canvas} — #F3F5E9): daisyUI `base-200`. The page. Also the browser `theme-color`.
+- **Card** ({colors.surface-card} — #FDFDF8): daisyUI `base-100`. Cards, inputs, header and tab bar (at 85–90% opacity with backdrop blur).
+- **Hairline** ({colors.hairline} — #DFE6D6): daisyUI `base-300`. Input borders, the card ring, meter tracks, skeletons.
+- **Sage glow** ({colors.glow-sage} — #D5EDC9) and **Honey glow** ({colors.glow-honey} — #FCE9C2): the two radial washes painted on the canvas (top left, bottom right) and fixed to the viewport. They are background only, never a fill.
+- **Forest** ({colors.neutral} — #243928) with **On forest** ({colors.on-neutral} — #F0F3E8): daisyUI `neutral`. Used only as a soft tint for the "เก็บแล้ว" (closed) badge.
+
+### Text
+- **Ink** ({colors.ink} — #152F1F): daisyUI `base-content`. Body text and headings. A deep forest green, never black.
+- **Soft** ({colors.ink-soft} — #455848): secondary text, dates, section headings, hints, idle tabs.
+- **Faint** ({colors.ink-faint} — #5D6E60): the quietest text that is still readable.
+- All three keep at least 4.5:1 on both {colors.surface-card} and {colors.canvas}. Do not add a lighter text colour: the body is already weight 300, and growers read it outdoors.
+
+### Semantic
+- **Success** ({colors.success} — #388447): the confirmation banner after a save ("บันทึกเก็บเกี่ยว 5.1 กก. แล้ว").
+- **Honey** ({colors.warning} — #EBC166): warnings that need a decision, such as being short of target, sowing late, or changing the Harvest Day. Honey is light, so text on it or on its soft tint always uses **On honey** ({colors.on-warning} — #472D00). Never set honey as a text colour.
+- **Error** ({colors.error} — #B6443A) with **On error** ({colors.on-error} — #FFF6F5): form errors, failed saves, delete and reset actions, and the count badge on the "ค้างอยู่" heading. Red stays rare so it still means "stop".
+- **Info** ({colors.info} — #388698): defined for completeness, currently unused.
+
+## Typography
+
+One family: **Mitr** from Google Fonts, loaded through `next/font` with Thai and Latin subsets at
+weights 300, 400, 500 and 600, and exposed as `--font-thai`. Fallback is `system-ui, sans-serif`.
+
+| Role | Token | Size | Weight | Line height | Used for |
+|---|---|---|---|---|---|
+| Stat | {typography.stat} | 30px | 600 | 1.2 | The week's kg on Today |
+| Headline | {typography.headline} | 24px | 500 | 1.4 | Page `h1` |
+| Title | {typography.title} | 16px | 500 | 1.4 | Card titles, item names, farm name |
+| Body | {typography.body} | 16px | 300 | 1.7 | Running text |
+| Input | {typography.input} | 16px | 400 | 1.7 | Text in inputs and selects |
+| Label | {typography.label} | 14px | 500 | 1.7 | Field labels, section headings (in {colors.ink-soft}) |
+| Meta | {typography.meta} | 14px | 300 | 1.7 | Dates, counts, alerts, badges |
+| Hint | {typography.hint} | 12px | 300 | 1.7 | Field hints, "Leaf Loop" over the farm name |
+| Button | {typography.button} | 14px | 500 | 1 | Default buttons |
+| Button large | {typography.button-lg} | 18px | 500 | 1 | The form's single submit button |
+| Tab | {typography.tab} | 12px | 300 (500 when active) | 1.4 | Tab bar labels |
+
+### Principles
+- Mitr is a heavy face, so the body is set at 300 and weight is spent only where it is needed: 500 for labels, titles, buttons and `<strong>`, 600 for one number per screen.
+- Thai needs air above and below its marks: body line height is 1.7, headings 1.4. Do not tighten either.
+- Inputs are never smaller than 16px, or iOS Safari zooms the page when one gets focus.
+- No letter spacing and no all-caps. Thai has no case, and tracking breaks the vowel and tone marks.
+- Dates are always Thai short form with a weekday ("อ. 1 ธ.ค."), with the Buddhist-era year only where the year is ambiguous ("อ. 1 ธ.ค. 2569"). They are formatted by our own tables in `src/lib/dates.ts`, not `Intl`, so server and browser render the same string.
+- Numbers always carry their unit: "45 หลุม", "120 ต้น", "5.1 กก.".
+
+### Note on Font Substitutes
+If Mitr cannot be used, choose a loopless, geometric Thai face with a matching Latin, such as **Prompt**
+or **Kanit**, and keep the same weight mapping. They run a little lighter than Mitr, so check that
+body text still reads at 300 before going lighter. Avoid looped traditional faces (Sarabun, Noto Sans
+Thai Looped): they make the UI feel like a form, not a farm tool.
+
+## Layout
+
+The spacing scale is Tailwind's 4px unit ({spacing.base}). The app has one layout: a single column at
+most {spacing.column} wide, centred, with a {spacing.gutter} side gutter.
+
+- **Page:** a stack of blocks {spacing.section} apart. The page `h1` sits under an optional back link, with a {typography.meta} line in {colors.ink-soft} below it.
+- **Section:** a {typography.label} heading in {colors.ink-soft}, then a list of cards {spacing.tight} apart.
+- **Card:** {spacing.card} padding, or {spacing.card-roomy} for the summary card on Today. Rows inside a card are 4–8px apart. Meta items sit in a wrapping row {spacing.meta-gap} apart.
+- **Chrome:** the header sticks to the top with a 12px inset. The tab bar is fixed at the bottom, at most 448px wide, and clears the iOS home indicator with `env(safe-area-inset-bottom)`. `main` has {spacing.tab-clearance} of bottom padding so the last card can scroll clear of the tab bar.
+- **Forms:** one field per row, the label above the input, a hint or the error below it. The submit button is full width at the end.
+- **Whitespace:** the cards and the space between them do all the grouping. There are no dividers, and cards are not nested.
+
+## Elevation
+
+There are three tiers, and every shadow is tinted green (hue 145), never grey.
+
+1. **Flat:** the canvas, and soft or outline buttons sitting on a card.
+2. **Card:** a 1px {colors.hairline} ring at 70%, a 1px contact shadow, and a soft 28px drop shadow pulled 16px in (`0 0 0 1px`, `0 1px 2px`, `0 12px 28px -16px`). The ring is a box-shadow, not a border, so a card can still take a border of its own. Tappable cards scale to 98.5% while pressed.
+3. **Floating:** the header and tab bar. These use a larger, softer shadow (`0 10–14px 26–32px -14–16px` at 35–40%), a translucent {colors.surface-card} fill and `backdrop-blur-md`, so content blurs as it scrolls underneath.
+
+The solid primary button has its own glow (`0 10px 20px -12px` in moss at 70%). That glow marks the one
+main action on the screen; the soft variant drops it. Dropdown panels use daisyUI's default shadow.
+
+## Components
+
+**`button-primary`**: the single main action on a screen or card, such as "บันทึกย้ายปลูก" or "เพาะ". Solid {colors.primary}, {colors.on-primary} text, {typography.button}, {rounded.full}, 48px high, with the moss glow. The label names the step, not a generic "บันทึก". It scales to 97% while pressed. While its form submits, it is disabled with `aria-busy` and shows a spinner before the label (`SubmitButton`).
+
+**`button-primary-lg`**: the submit button that ends a form (sow, harvest, transplant, settings, login). Same as `button-primary`, with {typography.button-lg} text, full width.
+
+**`button-primary-soft`**: the quiet call to action. Used for tasks not due yet on Today and for save buttons in the batch edit forms, so they do not compete with the page's real primary. It is a moss tint with {colors.primary} text, {rounded.full}, 48px, and no shadow.
+
+**`button-outline`**: a safe alternative next to the main path, such as "ข้ามรุ่นนี้" or "เลิกข้าม". {colors.surface-card} with a hairline border and {colors.ink} text, {rounded.full}, 44–48px.
+
+**`button-ghost`**: a low-emphasis path, such as "ดู / แก้" beside a task's main button, or logout. Transparent on {colors.surface-card} with {colors.ink} text, a tint on hover, {rounded.full}, 48px.
+
+**`button-danger`**: delete or reset, always behind a confirmation. The trigger is an outline button in {colors.error}. It opens a dropdown that says what will be lost ("รหัสเดิมของ … จะใช้ไม่ได้ทันที") and holds the solid {colors.error} confirm button, which is 44px with {colors.on-error} text. The dropdown is at most `min(16rem, 100vw - 3rem)` wide, so it never runs off a phone screen.
+
+**`card`**: the basic container: a {colors.surface-card} board with {rounded.box} corners, {spacing.card} padding and the card-tier shadow. Late task cards are not painted red. They stay neutral and carry a {colors.late} "ช้าไป N วัน" line.
+
+**`card-link`**: a whole card that is one link, such as the week summary or a table in the farm overview. Like `card`, but with {spacing.card-roomy} padding and the press scale. A visible text cue in {colors.primary} ("ดูแผน ›", "ดูโต๊ะ") names where it goes, for screen readers as well.
+
+**`input`**: text, number and select fields. {colors.surface-card} fill, {colors.hairline} border, {rounded.field}, 48px high, {typography.input}. On focus the border turns {colors.primary} with a 4px moss ring at 14%. Numbers open the numeric or decimal keypad. Dates open our own calendar sheet (`DatePicker`), because the browser's date popup cannot be styled.
+
+**`field-label`**: the {typography.label} label above every input. A {typography.hint} hint in {colors.ink-soft} sits below the input, and is replaced by the error in {colors.error} (14px) when there is one. Errors are linked to the input with `aria-describedby`.
+
+**`meta`**: an icon followed by a short value written in words ("เก็บ จ. 14 ธ.ค."), in {typography.meta} and {colors.ink-soft}. The icons are lucide at 16px with stroke 1.8. Each step has a fixed icon: Sprout for sow, Shovel for transplant, Scissors for harvest. When a value is late it switches to {colors.late} at weight 500.
+
+**`badge`**: a small status pill in the soft (tinted) style, {rounded.full}. Primary means on the table now, clay means not on a table yet or missed sow, neutral means harvested, and honey (solid, with an icon) means short of target. A solid {colors.error} count badge appears only next to the "ค้างอยู่" heading.
+
+**`alert-warning`**: a soft honey box with {colors.on-warning} text, {rounded.box}, {spacing.card} padding. It warns about the consequence before the grower acts: "ช้าไป N วัน ถ้าเพาะวันนี้ จะได้เก็บ X แทน Y", or that changing the Harvest Day re-plans the farm.
+
+**`alert-success`**: the confirmation banner on Today after a save. A soft {colors.success} box with `role="status"` and a check icon. It names what was saved ("บันทึกเก็บเกี่ยว 5.1 กก. แล้ว") and has a ghost link to view or edit what was saved. The page clears the URL parameters that triggered it as soon as it shows, so it does not reappear on refresh.
+
+**`alert-error`**: a soft {colors.error} box for a failed save, with the reason in plain Thai.
+
+**`meter`**: a 10px {rounded.full} bar with a {colors.hairline} track and a fill that grows in from the left. Use {colors.primary} when on track and {colors.warning} when short of target. It always has a `progressbar` role and a Thai label.
+
+**`header-pill`**: the floating top bar: the brand mark, "Leaf Loop" in {typography.hint} over the farm name in {typography.title}, and a 40px {colors.secondary} avatar that links to Settings. It is translucent, blurred, and decorated with one sage blob.
+
+**`tab-bar`**: four tabs: วันนี้, โต๊ะ, แผน, ตั้งค่า. The bar is a floating pill with a 6px inner padding. Each tab is at least 56px tall, with a 24px icon above a {typography.tab} label.
+
+**`tab-active`**: the current tab. It has a moss tint at 12%, {colors.primary} text, weight 500, icon stroke 2.2, and `aria-current="page"`. The icon pops in from 80% scale once, without overshoot.
+
+**`back-link`**: a 44px-tall {colors.primary} link with a chevron, above the page title. It returns to the page the grower actually came from (Today, Tables or Plan), not a fixed parent.
+
+**`skeleton`**: the loading state. It has the same shape as the real page (title, summary card, two list cards) in {colors.hairline} with {rounded.box} corners, so nothing jumps when data arrives. A thin moss-to-clay bar at the top of the viewport shows navigation progress.
+
+## Responsive Behavior
+
+The app has no responsive breakpoints. It is designed at 360px and simply centres the same column on
+anything wider.
+
+| Name | Width | Key Changes |
+|---|---|---|
+| Small phone | 360px | Baseline. Meta rows wrap; the farm name truncates with an ellipsis. |
+| Phone | 390–430px | Same layout, more room per row. |
+| Tablet / desktop | ≥ 576px | The column stops at {spacing.column} and centres; the tab bar stops at 448px. The canvas washes fill the rest. |
+
+### Touch Targets
+- Minimum 44px for any tap target (back link, outline and danger buttons, the avatar at 40px plus its surrounding padding).
+- 48px for primary, soft and ghost buttons and for every input.
+- 56px for tabs, which are hit by thumbs while walking.
+- Buttons sit side by side only when both stay at least 44px wide at 360px. Otherwise they stack full width.
+
+### Collapsing Strategy
+- Nothing is hidden on small screens. Rows wrap (`flex-wrap`) instead of truncating, except the farm name in the header.
+- Dropdowns and popovers are capped at `min(16rem, 100vw - 3rem)` and anchored to the side with room.
+- Long lists stay as stacked cards. There are no tables or horizontal scrolling.
+
+## Known Gaps
+- **Dark mode:** none. The theme is light only (`color-scheme: light`); farm use is daytime and outdoors.
+- **Tablet and desktop layouts:** not designed. Wider screens get the phone column centred.
+- **Motion tokens:** described in prose only. The keyframes `settle` (page enter, 0.3s), `rise` (auth pages, staggered 60ms), `grow` (meters, 0.9s) and `pop` (active tab icon, 0.35s), all on an exponential ease-out, live in `globals.css` `@theme` and are not tokenized here.
+- **Iconography:** lucide only, stroke 1.8 (2.2 when active), sizes 16, 20 and 24px. There is no illustration or empty-state art system beyond a single check icon.
+- **Data visualisation:** only meters. There are no charts, and no visual grid of slots on a Table yet.
+- **Info colour:** defined in the theme but has no use yet.
+- **Print and export:** not covered.
