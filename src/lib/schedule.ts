@@ -132,10 +132,11 @@ export type ActiveBatchPlan = {
 /**
  * One Batch's contribution to a week's harvest. `actual` means the kilograms were really weighed.
  * A MISSED line is a Planned Batch whose sow date has passed without a Sow: it can no longer be harvested in
- * its week, so it counts 0 kg there and the week shows the Shortfall.
+ * its week, so it counts 0 kg there and the week shows the Shortfall. A LOST line is a Batch whose seedlings
+ * all died in the nursery: it is closed at 0 kg.
  */
 export type WeekBatchLine = {
-  kind: "PLANNED" | "MISSED" | "ACTIVE" | "CLOSED";
+  kind: "PLANNED" | "MISSED" | "ACTIVE" | "CLOSED" | "LOST";
   /** null for a Planned Batch. */
   batchId: string | null;
   varietyId: string;
@@ -426,6 +427,20 @@ function buildWeeks(
           actual: false,
         });
       }
+    }
+
+    // Closed without a Placement: every seedling died in the nursery. It stays in its week at 0 kg.
+    if (batch.status === "CLOSED" && batch.placements.length === 0) {
+      const transplantDate = addDays(batch.sowDate, batch.germinationDays + batch.nurseryDays);
+      lines.push({
+        ...base,
+        kind: "LOST",
+        transplantDate,
+        harvestDate: harvestOn(batch, transplantDate),
+        kg: 0,
+        actual: true,
+      });
+      continue;
     }
 
     // Seedlings that are not on a Table yet: expected from the sow, or kept back and moved from today.

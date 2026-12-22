@@ -195,6 +195,18 @@ describe("weekly expected kilograms and Shortfall", () => {
     expect(weekRow(schedule, "2026-09-07")?.lines[0]).toMatchObject({ kind: "CLOSED", actual: true });
   });
 
+  it("keeps a Batch whose seedlings all died in its week at 0 kg, with no Tasks", () => {
+    const lost = batch({ status: "CLOSED", nurseryRemaining: 0, placements: [] });
+    const schedule = buildSchedule(input({ batches: [lost] }));
+    expect(weekRow(schedule, "2026-10-26")).toMatchObject({ targetKg: 10, expectedKg: 0, shortfallKg: 10 });
+    expect(weekRow(schedule, "2026-10-26")?.lines).toEqual([
+      expect.objectContaining({ kind: "LOST", batchId: "b1", kg: 0, harvestDate: "2026-10-26" }),
+    ]);
+    // It still takes its week, so no Planned Batch reappears for it.
+    expect(schedule.plannedBatches.some((b) => b.harvestWeek === "2026-10-26")).toBe(false);
+    expect(schedule.tasks.some((t) => "batchId" in t && t.batchId === "b1")).toBe(false);
+  });
+
   it("shows a past week with a target and nothing harvested as a full Shortfall", () => {
     const schedule = buildSchedule(input({ today: "2026-09-14" }));
     expect(weekRow(schedule, "2026-09-07")).toMatchObject({ targetKg: 10, expectedKg: 0, shortfallKg: 10 });

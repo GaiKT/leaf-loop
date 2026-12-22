@@ -12,6 +12,7 @@ const KIND = {
   MISSED: { label: "เพาะไม่ทัน", badge: "badge-accent badge-soft" },
   ACTIVE: { label: "กำลังปลูก", badge: "badge-primary badge-soft" },
   CLOSED: { label: "เก็บแล้ว", badge: "badge-neutral badge-soft" },
+  LOST: { label: "ไม่รอด", badge: "badge-error badge-soft" },
 } as const;
 
 /** One Batch in a week. The Variety's name is already the heading above, so it is not repeated here. */
@@ -31,10 +32,15 @@ function Line({ line }: { line: WeekBatchLine }) {
           <Meta icon={STEP_ICON.SOW}>
             {line.kind === "MISSED" ? "ควรเพาะ" : "เพาะ"} {formatThaiDate(line.sowDate)}
           </Meta>
-          <Meta icon={STEP_ICON.TRANSPLANT}>ย้ายปลูก {formatThaiDate(line.transplantDate)}</Meta>
-          <Meta icon={STEP_ICON.HARVEST}>
-            {line.actual ? "เก็บเมื่อ" : "เก็บ"} {formatThaiDate(line.harvestDate)}
-          </Meta>
+          {/* A lost Batch never reached a Table, so it has no transplant or harvest to show. */}
+          {line.kind !== "LOST" && (
+            <>
+              <Meta icon={STEP_ICON.TRANSPLANT}>ย้ายปลูก {formatThaiDate(line.transplantDate)}</Meta>
+              <Meta icon={STEP_ICON.HARVEST}>
+                {line.actual ? "เก็บเมื่อ" : "เก็บ"} {formatThaiDate(line.harvestDate)}
+              </Meta>
+            </>
+          )}
         </p>
       </div>
       <div className="shrink-0 text-right">

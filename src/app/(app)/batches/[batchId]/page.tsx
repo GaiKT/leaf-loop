@@ -2,8 +2,10 @@ import { Shovel } from "lucide-react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { editPlacement, editSow, undoHarvest } from "@/app/actions/batches";
+import { undoWriteOff, writeOffNursery } from "@/app/actions/transplant";
 import { BackLink } from "@/components/back-link";
 import { PlacementEditForm, SowEditForm } from "@/components/batch-edit-forms";
+import { NurseryLoss, UndoNurseryLoss } from "@/components/nursery-loss";
 import { getCurrentGrower } from "@/lib/dal";
 import { formatThaiDate, harvestDateForWeek } from "@/lib/dates";
 import { loadFarmPlan } from "@/lib/farm-plan";
@@ -37,8 +39,11 @@ export default async function BatchPage({
   const tableChoices = tables.map((t) => ({ id: t.id, name: t.name }));
   // Seedlings still waiting in the nursery: none moved yet, or some kept back after a partial transplant.
   const toTransplant = batch.status === "ACTIVE" && batch.nurseryRemaining !== 0;
-  const stage =
-    batch.status === "CLOSED"
+  // Closed without ever reaching a Table: every seedling died in the nursery.
+  const lost = batch.status === "CLOSED" && batch.placements.length === 0;
+  const stage = lost
+    ? { label: "ไม่รอด", badge: "badge-error badge-soft" }
+    : batch.status === "CLOSED"
       ? { label: "เก็บแล้ว", badge: "badge-neutral badge-soft" }
       : batch.placements.length === 0
         ? { label: "ยังไม่ลงโต๊ะ", badge: "badge-accent badge-soft" }
@@ -80,7 +85,7 @@ export default async function BatchPage({
       <div className="space-y-3">
         <h2 className="text-base font-semibold">ย้ายปลูกและเก็บเกี่ยว</h2>
         {batch.placements.length === 0 ? (
-          <p className="text-sm text-soft">ยังไม่ย้ายปลูก</p>
+          <p className="text-sm text-soft">{lost ? "ไม่มีต้นรอดให้ย้ายปลูก" : "ยังไม่ย้ายปลูก"}</p>
         ) : (
           batch.placements.map((placement) => (
             <details key={placement.id} className="collapse collapse-arrow bg-base-100">
@@ -117,6 +122,11 @@ export default async function BatchPage({
           ))
         )}
       </div>
+
+      {toTransplant && (
+        <NurseryLoss action={writeOffNursery.bind(null, batch.id)} plants={batch.nurseryRemaining} />
+      )}
+      {lost && <UndoNurseryLoss action={undoWriteOff.bind(null, batch.id)} />}
     </section>
   );
 }

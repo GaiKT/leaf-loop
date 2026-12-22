@@ -1,6 +1,7 @@
 import { notFound } from "next/navigation";
-import { completeTransplant } from "@/app/actions/transplant";
+import { completeTransplant, writeOffNursery } from "@/app/actions/transplant";
 import { BackLink } from "@/components/back-link";
+import { NurseryLoss } from "@/components/nursery-loss";
 import { TransplantForm } from "@/components/transplant-form";
 import { getCurrentGrower } from "@/lib/dal";
 import { formatThaiDate } from "@/lib/dates";
@@ -43,6 +44,7 @@ export default async function TransplantPage({ params }: { params: Promise<{ bat
           />
         </div>
       </div>
+      <NurseryLoss action={writeOffNursery.bind(null, batchId)} plants={batch.nurseryRemaining} />
     </section>
   );
 }

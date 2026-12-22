@@ -130,3 +130,65 @@ export async function completeTransplant(
   revalidatePath("/", "layout");
   redirect(doneUrl({ kind: "transplant", plants: placed, batchId }));
 }
+
+/**
+ * Records that none of the seedlings still in the nursery survived. They are dropped from the Batch, so
+ * no Transplant Task is left. A Batch with nothing growing on a Table either is then closed.
+ */
+export async function writeOffNursery(batchId: string): Promise<FormState> {
+  const grower = await getCurrentGrower();
+  if (!grower) redirect("/login");
+
+  try {
+    await db.$transaction(async (tx) => {
+      await lockBatch(tx, batchId);
+      const batch = await tx.batch.findFirst({
+        where: { id: batchId, status: "ACTIVE", variety: { farmId: grower.farmId } },
+      });
+      if (!batch || batch.nurseryRemaining === 0) {
+        throw new Rejected({ message: "ไม่พบรุ่นนี้ หรือไม่มีต้นเหลือในอนุบาลแล้ว" });
+      }
+      const growing = await tx.placement.count({ where: { batchId, harvestDate: null } });
+      await tx.batch.update({
+        where: { id: batchId },
+        data: { nurseryRemaining: 0, ...(growing === 0 ? { status: "CLOSED" } : {}) },
+      });
+    });
+  } catch (error) {
+    if (error instanceof Rejected) return error.state;
+    throw error;
+  }
+
+  revalidatePath("/", "layout");
+  redirect(`/batches/${batchId}`);
+}
+
+/** Undoes writeOffNursery for a Batch that never reached a Table: its seedlings are back in the nursery. */
+export async function undoWriteOff(batchId: string): Promise<FormState> {
+  const grower = await getCurrentGrower();
+  if (!grower) redirect("/login");
+
+  try {
+    await db.$transaction(async (tx) => {
+      await lockBatch(tx, batchId);
+      const batch = await tx.batch.findFirst({
+        where: { id: batchId, variety: { farmId: grower.farmId } },
+        include: { placements: { select: { id: true } } },
+      });
+      // With Placements, how many seedlings were kept before the write-off is no longer known.
+      if (!batch || batch.nurseryRemaining !== 0 || batch.placements.length > 0) {
+        throw new Rejected({ message: "ยกเลิกไม่ได้ รุ่นนี้ไม่ได้บันทึกว่าไม่รอด" });
+      }
+      await tx.batch.update({
+        where: { id: batchId },
+        data: { nurseryRemaining: null, status: "ACTIVE" },
+      });
+    });
+  } catch (error) {
+    if (error instanceof Rejected) return error.state;
+    throw error;
+  }
+
+  revalidatePath("/", "layout");
+  return { success: true, message: "ยกเลิกแล้ว ต้นกลับไปอยู่อนุบาล" };
+}
