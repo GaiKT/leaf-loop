@@ -240,7 +240,7 @@ export const BUDDY = {
 export type ShopItem = {
   id: string;
   name: string;
-  slot: "hat" | "shirt" | "tool" | "background";
+  slot: "hat" | "neck" | "tool" | "background";
   price: number;
   unlock: number;
   state: "equipped" | "owned" | "buy" | "short" | "locked";
@@ -248,12 +248,12 @@ export type ShopItem = {
 
 export const SHOP: ShopItem[] = [
   { id: "straw-hat", name: "หมวกสาน", slot: "hat", price: 120, unlock: 1, state: "equipped" },
-  { id: "apron", name: "ผ้ากันเปื้อนลายใบไม้", slot: "shirt", price: 160, unlock: 2, state: "equipped" },
+  { id: "scarf", name: "ผ้าพันคอลายทาง", slot: "neck", price: 160, unlock: 2, state: "equipped" },
   { id: "watering-can", name: "บัวรดน้ำ", slot: "tool", price: 90, unlock: 1, state: "owned" },
   { id: "cap", name: "หมวกแก๊ปเขียว", slot: "hat", price: 150, unlock: 3, state: "buy" },
   { id: "greenhouse", name: "ฉากโรงเรือน", slot: "background", price: 300, unlock: 4, state: "buy" },
   { id: "scale", name: "ตาชั่งผัก", slot: "tool", price: 420, unlock: 4, state: "short" },
-  { id: "raincoat", name: "เสื้อกันฝน", slot: "shirt", price: 260, unlock: 6, state: "locked" },
+  { id: "garland", name: "พวงมาลัย", slot: "neck", price: 260, unlock: 6, state: "locked" },
   { id: "sunset", name: "ฉากเย็นริมสวน", slot: "background", price: 500, unlock: 8, state: "locked" },
 ];
 
@@ -261,5 +261,5 @@ export const HISTORY = [
   { what: "เพาะ คอส ตรงเวลา", when: "วันนี้ 07:40", amount: 10 },
   { what: "วัด EC/pH ตอนเช้า", when: "วันนี้ 06:55", amount: 5 },
   { what: "ครบเควสเมื่อวาน", when: "เมื่อวาน 16:20", amount: 20 },
-  { what: "ซื้อผ้ากันเปื้อนลายใบไม้", when: "20 ธ.ค.", amount: -160 },
+  { what: "ซื้อผ้าพันคอลายทาง", when: "20 ธ.ค.", amount: -160 },
 ];

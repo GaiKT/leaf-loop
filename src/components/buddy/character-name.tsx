@@ -2,18 +2,16 @@
 
 import { Pencil } from "lucide-react";
 import { useEffect, useId, useRef, useState, useTransition } from "react";
-import { renameCharacter } from "@/app/actions/farm";
-import { DEFAULT_NAME, NAME_MAX, visibleLength, type Character } from "@/lib/character-name";
+import { renameBuddy } from "@/app/actions/farm";
+import { DEFAULT_NAME, NAME_MAX, visibleLength } from "@/lib/character-name";
 import type { FormState } from "@/lib/form-state";
 import { safeCall } from "@/lib/use-form-action";
 
-const WHO: Record<Character, string> = { buddy: "ต้นผัก", farmer: "ชาวสวน" };
-
 /**
- * A character's name with a pencil to change it in place. Saving a blank name goes back to the default.
+ * The Plant Buddy's name with a pencil to change it in place. Saving a blank name goes back to the default.
  * Escape or "ยกเลิก" leaves the name as it was.
  */
-export function CharacterName({ who, name, className = "" }: { who: Character; name: string | null; className?: string }) {
+export function CharacterName({ name, className = "" }: { name: string | null; className?: string }) {
   const [editing, setEditing] = useState(false);
   const [draft, setDraft] = useState(name ?? "");
   const [state, setState] = useState<FormState>();
@@ -23,7 +21,7 @@ export function CharacterName({ who, name, className = "" }: { who: Character; n
   const pencilRef = useRef<HTMLButtonElement>(null);
   const id = useId();
   const errorId = `${id}-error`;
-  const shown = name ?? DEFAULT_NAME[who];
+  const shown = name ?? DEFAULT_NAME;
   const length = visibleLength(draft.trim());
   const error = state?.errors?.name?.[0] ?? (state?.success ? undefined : state?.message);
 
@@ -53,7 +51,7 @@ export function CharacterName({ who, name, className = "" }: { who: Character; n
   function save(event: React.FormEvent) {
     event.preventDefault();
     start(async () => {
-      const result = await safeCall(() => renameCharacter(who, draft));
+      const result = await safeCall(() => renameBuddy(draft));
       setState(result);
       if (result?.success) {
         setSaved(true);
@@ -70,7 +68,7 @@ export function CharacterName({ who, name, className = "" }: { who: Character; n
           ref={pencilRef}
           type="button"
           onClick={open}
-          aria-label={name ? `เปลี่ยนชื่อ${WHO[who]} ${name}` : `ตั้งชื่อ${WHO[who]}`}
+          aria-label={name ? `เปลี่ยนชื่อต้นผัก ${name}` : "ตั้งชื่อต้นผัก"}
           className="btn btn-ghost btn-circle btn-sm shrink-0 text-soft hover:text-primary"
         >
           <Pencil aria-hidden="true" className="size-4" strokeWidth={1.8} />
@@ -87,7 +85,7 @@ export function CharacterName({ who, name, className = "" }: { who: Character; n
   return (
     <form onSubmit={save} className={`w-full max-w-xs space-y-2 text-left ${className}`}>
       <label className="block">
-        <span className="mb-1 block text-sm font-medium">ชื่อ{WHO[who]}</span>
+        <span className="mb-1 block text-sm font-medium">ชื่อต้นผัก</span>
         <input
           ref={inputRef}
           value={draft}
@@ -101,7 +99,7 @@ export function CharacterName({ who, name, className = "" }: { who: Character; n
               close();
             }
           }}
-          placeholder={DEFAULT_NAME[who]}
+          placeholder={DEFAULT_NAME}
           autoComplete="off"
           enterKeyHint="done"
           aria-invalid={error ? true : undefined}

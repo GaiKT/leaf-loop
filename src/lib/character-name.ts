@@ -1,21 +1,15 @@
 import * as z from "zod";
 
-/** The two characters a farm can name. */
-export type Character = "buddy" | "farmer";
-
 export const NAME_MAX = 20;
 
-/** What each character is called until the team names it. */
-export const DEFAULT_NAME: Record<Character, string> = {
-  buddy: "ต้นผักของฟาร์ม",
-  farmer: "ชาวสวนของฟาร์ม",
-};
+/** What the Plant Buddy is called until the team names it. */
+export const DEFAULT_NAME = "ต้นผักของฟาร์ม";
 
 // Control and zero-width characters, which would make a name look empty or jump lines.
 const INVISIBLE = /[\p{Cc}\p{Cf}]/gu;
 
 /**
- * A new name for a character. Spaces run together into one; a blank name (or one made only of invisible
+ * A new name for the Plant Buddy. Spaces run together into one; a blank name (or one made only of invisible
  * characters) turns into null, which means "go back to the default". Thai combining marks count as part of
  * the character before them, so the limit counts what a person sees, not code units.
  */
@@ -31,6 +25,6 @@ export function visibleLength(s: string) {
 }
 
 /** The name to show: the team's choice, or the default. */
-export function characterName(who: Character, name: string | null | undefined) {
-  return name ?? DEFAULT_NAME[who];
+export function characterName(name: string | null | undefined) {
+  return name ?? DEFAULT_NAME;
 }

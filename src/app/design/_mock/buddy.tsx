@@ -2,30 +2,30 @@
 
 import { ChevronRight, Coins, Lock, Settings } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
-import { Farmer, ItemArt, PlantBuddy, SCENES, type FarmerLook, type SceneKey, type Stage } from "./buddy-art";
+import { ItemArt, PlantBuddy, SCENES, type BuddyLook, type SceneKey, type Stage } from "./buddy-art";
 import { BUDDY, HISTORY, SHOP, type ShopItem } from "./data";
 import { LeafBurst } from "./motion";
 
 const STAGES = ["เมล็ด", "ต้นกล้า", "ใบอ่อน", "ผักโต", "ออกดอก"] as const;
-const FILTERS = ["ทั้งหมด", "หมวก", "เสื้อ", "ของถือ", "ฉาก"] as const;
-const FILTER_SLOT = { หมวก: "hat", เสื้อ: "shirt", ของถือ: "tool", ฉาก: "background" } as const;
+const FILTERS = ["ทั้งหมด", "หมวก", "ผ้าพันคอ", "ของถือ", "ฉาก"] as const;
+const FILTER_SLOT = { หมวก: "hat", ผ้าพันคอ: "neck", ของถือ: "tool", ฉาก: "background" } as const;
 
-type Look = FarmerLook & { scene: SceneKey };
+type Look = BuddyLook & { scene: SceneKey };
 
-/** What each Item changes on the Farmer or the scene. */
+/** What each Item changes on the Plant Buddy or the scene. */
 const ITEM_LOOK: Record<string, Partial<Look>> = {
-  "straw-hat": { hat: "straw" },
+  "straw-hat": { hat: "straw-hat" },
   cap: { hat: "cap" },
-  apron: { shirt: "apron" },
-  raincoat: { shirt: "raincoat" },
-  "watering-can": { tool: "can" },
+  scarf: { neck: "scarf" },
+  garland: { neck: "garland" },
+  "watering-can": { tool: "watering-can" },
   scale: { tool: "scale" },
   greenhouse: { scene: "greenhouse" },
   sunset: { scene: "sunset" },
 };
 
 function lookOf(items: ShopItem[], preview: ShopItem | null): Look {
-  const look: Look = { hat: null, shirt: "plain", tool: null, scene: "garden" };
+  const look: Look = { hat: null, neck: null, tool: null, scene: "garden" };
   for (const item of items) if (item.state === "equipped") Object.assign(look, ITEM_LOOK[item.id]);
   if (preview) Object.assign(look, ITEM_LOOK[preview.id]);
   return look;
@@ -75,18 +75,15 @@ function Scene({ look, stage, hop, onTap, grew }: { look: Look; stage: Stage; ho
         <span key="sun" aria-hidden="true" className="animate-settle absolute left-1/2 top-16 size-28 -translate-x-1/2 rounded-full bg-[oklch(80%_0.13_55)]" />
       )}
       <span aria-hidden="true" className="absolute inset-x-0 bottom-0 h-6 bg-[oklch(74%_0.08_135/0.55)]" />
-      <span key={`f${hop}`} className={`relative ${hop ? "mk-hop" : ""}`}>
-        <Farmer look={look} className="h-52" animate />
-      </span>
-      <span key={`p${hop}-${grew}`} className={`relative mb-1 ${grew ? "mk-grow-up" : hop ? "mk-hop-big" : ""}`}>
-        <PlantBuddy stage={stage} className="size-28" animate />
+      <span key={`p${hop}-${grew}`} className={`relative ${grew ? "mk-grow-up" : hop ? "mk-hop-big" : ""}`}>
+        <PlantBuddy stage={stage} look={look} className="size-56" animate />
         {grew > 0 && <LeafBurst />}
       </span>
     </button>
   );
 }
 
-/** The Farm Buddy page: the pair in their scene, the level, the point history and the Item shop. */
+/** The Farm Buddy page: the Plant Buddy in its scene, the level, the point history and the Item shop. */
 export function BuddyMock() {
   const [items, setItems] = useState<ShopItem[]>(SHOP);
   const [coins, setCoins] = useState(BUDDY.coins);
@@ -309,7 +306,6 @@ export function BuddyMock() {
               );
             })}
           </ul>
-          <p className="text-xs text-soft">ภาพของแต่งเป็นภาพร่าง ของจริงวาดตาม spec ในงานที่ 22</p>
         </section>
       </div>
     </>

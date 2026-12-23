@@ -34,8 +34,8 @@ describe("CharacterNameSchema", () => {
 
 describe("characterName", () => {
   it("shows the team's name, or the default", () => {
-    expect(characterName("buddy", "เจ้าเขียว")).toBe("เจ้าเขียว");
-    expect(characterName("buddy", null)).toBe("ต้นผักของฟาร์ม");
-    expect(characterName("farmer", undefined)).toBe("ชาวสวนของฟาร์ม");
+    expect(characterName("เจ้าเขียว")).toBe("เจ้าเขียว");
+    expect(characterName(null)).toBe("ต้นผักของฟาร์ม");
+    expect(characterName(undefined)).toBe("ต้นผักของฟาร์ม");
   });
 });

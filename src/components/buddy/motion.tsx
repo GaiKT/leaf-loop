@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { PlantBuddy, type Stage } from "./art";
+import { PlantBuddy, type BuddyLook, type Stage } from "./art";
 
 const CHEER = "mk:cheer";
 
@@ -14,8 +14,8 @@ export function cheer(from: Element | null, big: boolean) {
   target.dispatchEvent(new CustomEvent(CHEER, { detail: { big } }));
 }
 
-/** The Plant Buddy that idles and hops when a quest in its frame is done. */
-export function CheerBuddy({ stage, className }: { stage: Stage; className?: string }) {
+/** The Plant Buddy, in what the farm dressed it in, that idles and hops when a quest in its frame is done. */
+export function CheerBuddy({ stage, look, className }: { stage: Stage; look?: BuddyLook; className?: string }) {
   const ref = useRef<HTMLSpanElement>(null);
   const [hop, setHop] = useState<{ n: number; big: boolean }>({ n: 0, big: false });
 
@@ -33,7 +33,7 @@ export function CheerBuddy({ stage, className }: { stage: Stage; className?: str
   return (
     <span ref={ref} className="inline-flex">
       <span key={hop.n} className={hop.n ? (hop.big ? "mk-hop-big" : "mk-hop") : "inline-flex"}>
-        <PlantBuddy stage={stage} className={className} animate />
+        <PlantBuddy stage={stage} look={look} className={className} animate />
       </span>
     </span>
   );

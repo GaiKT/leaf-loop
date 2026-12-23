@@ -23,9 +23,9 @@ async function requireGrower() {
   return grower;
 }
 
-const EQUIP_FIELD: Record<Slot, "equipHat" | "equipShirt" | "equipTool" | "equipBackground"> = {
+const EQUIP_FIELD: Record<Slot, "equipHat" | "equipNeck" | "equipTool" | "equipBackground"> = {
   hat: "equipHat",
-  shirt: "equipShirt",
+  neck: "equipNeck",
   tool: "equipTool",
   background: "equipBackground",
 };

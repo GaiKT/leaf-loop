@@ -1,9 +1,12 @@
+import type { BuddyLook } from "@/components/buddy/art";
+
 /**
- * The Item catalogue. It lives in code; only what the farm owns and wears is stored. Prices are in Coins and
- * some Items unlock at a Level, so there is always something to work towards.
+ * The Item catalogue: what the Plant Buddy can wear or hold, and backgrounds. It lives in code; only what
+ * the farm owns and wears is stored. Prices are in Coins and some Items unlock at a Level, so there is
+ * always something to work towards.
  */
 
-export type Slot = "hat" | "shirt" | "tool" | "background";
+export type Slot = "hat" | "neck" | "tool" | "background";
 
 export type Item = { id: string; slot: Slot; name: string; price: number; unlockLevel: number };
 
@@ -11,9 +14,9 @@ export const ITEMS: Item[] = [
   { id: "straw-hat", slot: "hat", name: "หมวกสาน", price: 60, unlockLevel: 1 },
   { id: "cap", slot: "hat", name: "หมวกแก๊ป", price: 80, unlockLevel: 2 },
   { id: "bandana", slot: "hat", name: "ผ้าโพกหัว", price: 120, unlockLevel: 4 },
-  { id: "apron", slot: "shirt", name: "ผ้ากันเปื้อน", price: 100, unlockLevel: 1 },
-  { id: "raincoat", slot: "shirt", name: "เสื้อกันฝน", price: 150, unlockLevel: 3 },
-  { id: "overalls", slot: "shirt", name: "ชุดเอี๊ยม", price: 200, unlockLevel: 5 },
+  { id: "scarf", slot: "neck", name: "ผ้าพันคอ", price: 100, unlockLevel: 1 },
+  { id: "bowtie", slot: "neck", name: "โบว์", price: 150, unlockLevel: 3 },
+  { id: "garland", slot: "neck", name: "พวงมาลัย", price: 200, unlockLevel: 5 },
   { id: "watering-can", slot: "tool", name: "บัวรดน้ำ", price: 80, unlockLevel: 2 },
   { id: "scale", slot: "tool", name: "ตาชั่ง", price: 120, unlockLevel: 3 },
   { id: "shears", slot: "tool", name: "กรรไกรตัดผัก", price: 160, unlockLevel: 6 },
@@ -23,7 +26,7 @@ export const ITEMS: Item[] = [
 
 export const SLOT_NAME: Record<Slot, string> = {
   hat: "หมวก",
-  shirt: "เสื้อ",
+  neck: "ผ้าพันคอ",
   tool: "เครื่องมือ",
   background: "ฉากหลัง",
 };
@@ -63,15 +66,25 @@ export function nextAffordable(farm: { level: number; coins: number; owned: Read
 
 export type Equipped = Partial<Record<Slot, string | null>>;
 
-// The Farmer drawing names a few Items by a shorter word.
-const LOOK_NAME: Record<string, string> = { "straw-hat": "straw", "watering-can": "can" };
-
-/** What the Farmer drawing should wear for the equipped Items. */
-export function farmerLook(equipped: Equipped) {
-  const look = (id: string | null | undefined) => (id ? (LOOK_NAME[id] ?? id) : null);
-  return {
-    hat: look(equipped.hat) as "straw" | "cap" | "bandana" | null,
-    shirt: (look(equipped.shirt) ?? "plain") as "apron" | "raincoat" | "overalls" | "plain",
-    tool: look(equipped.tool) as "can" | "scale" | "shears" | null,
+/** What the Plant Buddy drawing should wear for the equipped Items; anything unknown is left off. */
+export function buddyLook(equipped: Equipped): BuddyLook {
+  const pick = (slot: Slot) => {
+    const id = equipped[slot];
+    return id && itemById(id)?.slot === slot ? id : null;
   };
+  return {
+    hat: pick("hat") as BuddyLook["hat"],
+    neck: pick("neck") as BuddyLook["neck"],
+    tool: pick("tool") as BuddyLook["tool"],
+  };
+}
+
+/** The farm row's equip columns as an Equipped. */
+export function equippedOf(farm: {
+  equipHat: string | null;
+  equipNeck: string | null;
+  equipTool: string | null;
+  equipBackground: string | null;
+}): Equipped {
+  return { hat: farm.equipHat, neck: farm.equipNeck, tool: farm.equipTool, background: farm.equipBackground };
 }

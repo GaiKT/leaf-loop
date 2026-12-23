@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { BuddyMock } from "./_mock/buddy";
+import { OutfitsPreview } from "./_mock/outfits";
 import { PlanMock } from "./_mock/plan";
 import { QuickRecordMock } from "./_mock/quick-record";
 import { ReportsMock } from "./_mock/reports";
@@ -23,6 +24,7 @@ const SCREENS = {
   quick: { label: "บันทึกด่วน", nav: "today", Body: null },
   buddy: { label: "ตัวละคร + ร้าน", nav: "buddy", Body: BuddyMock },
   states: { label: "ว่าง / โหลด / ผิดพลาด", nav: "today", Body: StatesMock },
+  outfits: { label: "ชุดต้นผัก", nav: "buddy", Body: null },
 } as const satisfies Record<string, { label: string; nav: NavKey; Body: (() => React.ReactNode) | null }>;
 
 type ScreenKey = keyof typeof SCREENS;
@@ -40,6 +42,7 @@ function Screen({ screen, size }: { screen: ScreenKey; size: "phone" | "wide" })
       </Frame>
     );
   }
+  if (screen === "outfits") return size === "phone" ? <OutfitsPreview /> : null;
   const Body = s.Body;
   if (!Body) return null;
   return (

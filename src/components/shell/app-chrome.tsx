@@ -6,7 +6,7 @@ import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { BrandMark } from "@/components/brand-mark";
 import { CheerBuddy, cheer } from "@/components/buddy/motion";
-import type { Stage } from "@/components/buddy/art";
+import type { BuddyLook, Stage } from "@/components/buddy/art";
 import { FloatingBuddy } from "./floating-buddy";
 import { NAV, SETTINGS, sectionOf, type NavItem } from "./nav";
 import { QuickSheet } from "./quick-sheet";
@@ -15,15 +15,15 @@ const EASE = "ease-[cubic-bezier(0.16,1,0.3,1)]";
 
 type Farm = { name: string; buddyName: string | null };
 
-/** The farm's Level and Plant Buddy stage for the header; null when it could not be loaded. */
-export type BuddyBadge = { level: number; stage: Stage; levelUp: boolean };
+/** The farm's Level, Plant Buddy stage and outfit for the header; null when it could not be loaded. */
+export type BuddyBadge = { level: number; stage: Stage; look: BuddyLook; levelUp: boolean };
 
 function BuddyAvatar({ buddy }: { buddy: BuddyBadge | null }) {
   return (
     <span className="relative grid size-10 shrink-0 place-items-center rounded-full bg-secondary/70">
       {buddy ? (
         <>
-          <CheerBuddy stage={buddy.stage} className="size-9" />
+          <CheerBuddy stage={buddy.stage} look={buddy.look} className="size-9" />
           <span className="absolute -bottom-1 -right-1 rounded-full bg-primary px-1.5 text-[0.625rem] font-medium leading-4 text-primary-content">
             {buddy.level}
           </span>
@@ -173,7 +173,7 @@ function Sidebar({
           }`}
         >
           {buddy ? (
-            <CheerBuddy stage={buddy.stage} className="size-12" />
+            <CheerBuddy stage={buddy.stage} look={buddy.look} className="size-14" />
           ) : (
             <Sprout aria-hidden="true" className="size-8 text-primary" strokeWidth={1.8} />
           )}
@@ -182,7 +182,7 @@ function Sidebar({
               {buddy ? `Lv ${buddy.level} · ` : ""}
               {farm.buddyName ?? "ตัวละครของฟาร์ม"}
             </span>
-            <span className="block text-sm text-soft">ดู แต่งตัว และร้านค้า</span>
+            <span className="block text-sm text-soft">ดูเลเวล แต่งตัว ร้านค้า</span>
           </span>
         </Link>
       </div>

@@ -27,11 +27,6 @@
   animation: mk-blink 5.4s infinite;
 }
 
-.mk-blink-late {
-  animation-delay: 1.7s;
-  animation-duration: 6.2s;
-}
-
 @keyframes mk-blink {
   0%,
   92%,
@@ -40,16 +35,6 @@
   }
   95% {
     transform: scaleY(0.12);
-  }
-}
-
-.mk-breathe {
-  animation: mk-breathe 3.6s ease-in-out infinite alternate;
-}
-
-@keyframes mk-breathe {
-  to {
-    transform: translateY(-2px);
   }
 }
 
@@ -108,7 +93,7 @@
   }
 }
 
-/* A new Item drops onto the Farmer. */
+/* A new Item drops onto the Plant Buddy. */
 .mk-wear {
   animation: mk-wear 0.45s cubic-bezier(0.16, 1, 0.3, 1);
 }

@@ -5,14 +5,15 @@ import { getCurrentGrower, hasAnyGrower } from "@/lib/dal";
 import { levelFromXp, stageForLevel } from "@/lib/level";
 import { logEvent, serializeError } from "@/lib/log";
 import { loadTotals, recentXp } from "@/lib/quest-db";
+import { buddyLook, equippedOf } from "@/lib/shop";
 
 /** The Farm Buddy in the header. If it can't be loaded the header shows a plain icon; the app carries on. */
-async function loadBadge(farmId: string): Promise<BuddyBadge | null> {
+async function loadBadge(farmId: string, look: BuddyBadge["look"]): Promise<BuddyBadge | null> {
   try {
     const [{ xp }, recent] = await Promise.all([loadTotals(farmId), recentXp(farmId)]);
     const { level } = levelFromXp(xp);
     const before = levelFromXp(xp - recent).level;
-    return { level, stage: stageForLevel(level), levelUp: level > before };
+    return { level, stage: stageForLevel(level), look, levelUp: level > before };
   } catch (error) {
     logEvent("buddy.badge.failed", { farmId, error: serializeError(error) }, "error");
     return null;
@@ -28,7 +29,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
   return (
     <>
       <NavProgress />
-      <AppChrome farm={{ name: grower.farm.name, buddyName: grower.farm.buddyName }} buddy={await loadBadge(grower.farmId)}>
+      <AppChrome farm={{ name: grower.farm.name, buddyName: grower.farm.buddyName }} buddy={await loadBadge(grower.farmId, buddyLook(equippedOf(grower.farm)))}>
         {children}
       </AppChrome>
     </>

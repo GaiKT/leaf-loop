@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { levelFromXp, stageForLevel, xpForLevel } from "./level";
 import { totals } from "./points";
-import { ITEMS, itemById, nextAffordable, purchaseRefusal } from "./shop";
+import { ITEMS, buddyLook, itemById, nextAffordable, purchaseRefusal } from "./shop";
 
 describe("Level", () => {
   it("starts at Level 1, the seed, with no XP", () => {
@@ -34,19 +34,19 @@ describe("Shop", () => {
   const farm = { level: 3, coins: 100, owned: new Set<string>() };
 
   it("refuses an Item still locked", () => {
-    expect(purchaseRefusal(itemById("overalls"), farm)).toBe("level");
+    expect(purchaseRefusal(itemById("garland"), farm)).toBe("level");
   });
   it("refuses when Coins are short, so Coins never go below 0", () => {
-    expect(purchaseRefusal(itemById("raincoat"), farm)).toBe("coins");
+    expect(purchaseRefusal(itemById("bowtie"), farm)).toBe("coins");
   });
   it("refuses an Item already owned", () => {
-    expect(purchaseRefusal(itemById("apron"), { ...farm, owned: new Set(["apron"]) })).toBe("owned");
+    expect(purchaseRefusal(itemById("scarf"), { ...farm, owned: new Set(["scarf"]) })).toBe("owned");
   });
   it("refuses an unknown Item", () => {
     expect(purchaseRefusal(itemById("dragon"), farm)).toBe("unknown");
   });
   it("allows an unlocked, affordable Item", () => {
-    expect(purchaseRefusal(itemById("apron"), farm)).toBeNull();
+    expect(purchaseRefusal(itemById("scarf"), farm)).toBeNull();
   });
   it("has Coins of 0 with no entries", () => {
     expect(totals([]).coins).toBe(0);
@@ -56,10 +56,19 @@ describe("Shop", () => {
       item: { id: "straw-hat" },
       missing: 40,
     });
-    expect(nextAffordable({ level: 1, coins: 0, owned: new Set(["straw-hat", "apron"]) })).toBeNull();
+    expect(nextAffordable({ level: 1, coins: 0, owned: new Set(["straw-hat", "scarf"]) })).toBeNull();
   });
   it("has a catalogue of unique ids in every slot", () => {
     expect(new Set(ITEMS.map((i) => i.id)).size).toBe(ITEMS.length);
-    expect(new Set(ITEMS.map((i) => i.slot))).toEqual(new Set(["hat", "shirt", "tool", "background"]));
+    expect(new Set(ITEMS.map((i) => i.slot))).toEqual(new Set(["hat", "neck", "tool", "background"]));
+  });
+  it("dresses the Plant Buddy in the equipped Items and leaves off anything unknown", () => {
+    expect(buddyLook({ hat: "cap", neck: "scarf", tool: null, background: "sunset" })).toEqual({
+      hat: "cap",
+      neck: "scarf",
+      tool: null,
+    });
+    expect(buddyLook({ hat: "scarf", neck: "apron", tool: "shears" })).toEqual({ hat: null, neck: null, tool: "shears" });
+    expect(buddyLook({})).toEqual({ hat: null, neck: null, tool: null });
   });
 });

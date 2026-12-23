@@ -1,18 +1,18 @@
-import { ChevronRight, Coins, Settings, Sparkles } from "lucide-react";
+import { ChevronRight, Coins, Settings, ShoppingBag, Sparkles } from "lucide-react";
 import Link from "next/link";
 import { Suspense } from "react";
 import { CardBoundary } from "@/components/card-boundary";
+import { ItemArt } from "@/components/buddy/art";
 import { CharacterName } from "@/components/buddy/character-name";
-import { CheerBuddy } from "@/components/buddy/motion";
+import { BuddyStage, sceneOf } from "@/components/buddy/stage";
 import { Meter } from "@/components/meter";
-import { FarmerStage, Shop } from "@/components/shop";
 import { CardSkeleton } from "@/components/today/cards";
 import { getCurrentGrower } from "@/lib/dal";
 import { formatThaiDate, fromDbDate } from "@/lib/dates";
 import { db } from "@/lib/db";
 import { STAGE_NAME, levelFromXp, stageForLevel } from "@/lib/level";
 import type { PointReason } from "@/lib/points";
-import type { Equipped } from "@/lib/shop";
+import { buddyLook, equippedOf, itemById, nextAffordable } from "@/lib/shop";
 import { loadTotals } from "@/lib/quest-db";
 
 const REASON: Record<PointReason, string> = {
@@ -25,16 +25,19 @@ const REASON: Record<PointReason, string> = {
   PURCHASE: "ซื้อของในร้าน",
 };
 
-async function BuddyCard({ farmId, name }: { farmId: string; name: string | null }) {
+type FarmRow = Parameters<typeof equippedOf>[0] & { buddyName: string | null };
+
+async function BuddyCard({ farmId, farm }: { farmId: string; farm: FarmRow }) {
   const { xp, coins } = await loadTotals(farmId);
   const info = levelFromXp(xp);
   const stage = stageForLevel(info.level);
+  const equipped = equippedOf(farm);
   return (
     <div className="flex flex-col gap-3">
-      <div className="card bg-base-100">
-        <div className="card-body items-center gap-2 text-center">
-          <CheerBuddy stage={stage} className="size-36" />
-          <CharacterName who="buddy" name={name} className="justify-center text-lg" />
+      <div className="card overflow-hidden bg-base-100">
+        <BuddyStage stage={stage} look={buddyLook(equipped)} scene={sceneOf(equipped.background)} className="h-64 rounded-none" buddyClassName="size-56" />
+        <div className="card-body items-center gap-2 pt-4 text-center">
+          <CharacterName name={farm.buddyName} className="justify-center text-lg" />
           <p className="text-sm text-soft">
             Lv {info.level} · {STAGE_NAME[stage]}
           </p>
@@ -62,26 +65,41 @@ async function BuddyCard({ farmId, name }: { farmId: string; name: string | null
   );
 }
 
-async function FarmerAndShop({ farmId }: { farmId: string }) {
-  const [{ xp, coins }, farm, owned] = await Promise.all([
+/** The way into the Shop: what the buddy has on now, and how close the next Item is. */
+async function ShopLink({ farmId, farm }: { farmId: string; farm: FarmRow }) {
+  const [{ xp, coins }, owned] = await Promise.all([
     loadTotals(farmId),
-    db.farm.findUniqueOrThrow({ where: { id: farmId } }),
     db.ownedItem.findMany({ where: { farmId }, select: { itemId: true } }),
   ]);
-  const equipped: Equipped = {
-    hat: farm.equipHat,
-    shirt: farm.equipShirt,
-    tool: farm.equipTool,
-    background: farm.equipBackground,
-  };
+  const equipped = equippedOf(farm);
+  const wearing = [equipped.hat, equipped.neck, equipped.tool, equipped.background].filter((id) => id && itemById(id)) as string[];
+  const next = nextAffordable({ level: levelFromXp(xp).level, coins, owned: new Set(owned.map((o) => o.itemId)) });
+  const hint =
+    next && next.missing === 0
+      ? `ซื้อ${next.item.name}ได้แล้ว`
+      : next
+        ? `อีก ${next.missing.toLocaleString("th-TH")} เหรียญจะซื้อ${next.item.name}ได้`
+        : "ลองของที่มีอยู่ หรือดูของที่ยังล็อก";
   return (
-    <div className="flex flex-col gap-5">
-      <section aria-label="ชาวสวนของฟาร์ม" className="card gap-2 bg-base-100 p-3">
-        <FarmerStage equipped={equipped} />
-        <CharacterName who="farmer" name={farm.farmerName} className="justify-center self-center" />
-      </section>
-      <Shop level={levelFromXp(xp).level} coins={coins} owned={owned.map((o) => o.itemId)} equipped={equipped} />
-    </div>
+    <Link href="/buddy/shop" className="card group flex-row items-center gap-3 bg-base-100 p-4 transition-colors hover:bg-base-200">
+      <span className="grid size-12 shrink-0 place-items-center rounded-full bg-warning/25 text-warning-content">
+        <ShoppingBag aria-hidden="true" className="size-6" strokeWidth={1.8} />
+      </span>
+      <span className="min-w-0 flex-1">
+        <span className="block font-medium">ร้านค้า · แต่งตัวต้นผัก</span>
+        <span className="block text-sm text-soft">{hint}</span>
+        {wearing.length > 0 && (
+          <span className="mt-2 flex gap-1.5" aria-label={`ใส่อยู่ ${wearing.map((id) => itemById(id)!.name).join(" ")}`}>
+            {wearing.map((id) => (
+              <span key={id} className="grid size-9 place-items-center rounded-full bg-secondary/30">
+                <ItemArt id={id} className="size-7" />
+              </span>
+            ))}
+          </span>
+        )}
+      </span>
+      <ChevronRight aria-hidden="true" className="size-5 text-faint transition-transform group-hover:translate-x-0.5" />
+    </Link>
   );
 }
 
@@ -135,12 +153,12 @@ export default async function BuddyPage() {
         <div className="flex flex-col gap-5">
           <CardBoundary title="ต้นผักของฟาร์ม">
             <Suspense fallback={<CardSkeleton height="h-72" />}>
-              <BuddyCard farmId={grower.farmId} name={grower.farm.buddyName} />
+              <BuddyCard farmId={grower.farmId} farm={grower.farm} />
             </Suspense>
           </CardBoundary>
           <CardBoundary title="ร้านค้า">
-            <Suspense fallback={<CardSkeleton height="h-96" />}>
-              <FarmerAndShop farmId={grower.farmId} />
+            <Suspense fallback={<CardSkeleton height="h-24" />}>
+              <ShopLink farmId={grower.farmId} farm={grower.farm} />
             </Suspense>
           </CardBoundary>
         </div>

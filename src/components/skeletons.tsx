@@ -100,6 +100,33 @@ export function PlanCalendarSkeleton() {
   );
 }
 
+/** The Shop: back link and title, then the buddy on its stage and the Item grid beside it from 1024px. */
+export function ShopPageSkeleton() {
+  return (
+    <Frame>
+      <Title back />
+      <ShopSkeleton />
+    </Frame>
+  );
+}
+
+/** The Shop's own shape: the stage, the slot filters and a grid of Item cards. */
+export function ShopSkeleton() {
+  return (
+    <div className="flex flex-col gap-5 lg:grid lg:grid-cols-[minmax(0,22rem)_minmax(0,1fr)] lg:items-start lg:gap-8">
+      <div className="skeleton h-44 w-full rounded-box lg:h-80" />
+      <div className="flex flex-col gap-4">
+        <div className="skeleton h-11 w-80 max-w-full rounded-full" />
+        <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+          {Array.from({ length: 6 }, (_, i) => (
+            <div key={i} className="skeleton h-48 w-full rounded-box" />
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+}
+
 /** Login, first-run setup and change-password: the brand mark, a title and a card with the fields. */
 export function AuthSkeleton({ fields = 2 }: { fields?: number }) {
   return (

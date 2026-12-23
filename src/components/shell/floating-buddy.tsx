@@ -203,7 +203,7 @@ export function FloatingBuddy({ buddy, name }: { buddy: BuddyBadge; name: string
     >
       <span className="mk-dangle">
         <span key={play?.n ?? 0} className={`mk-trick ${play ? `mk-trick-${play.trick}` : ""}`}>
-          <CheerBuddy stage={buddy.stage} className="size-28" />
+          <CheerBuddy stage={buddy.stage} look={buddy.look} className="size-28" />
         </span>
       </span>
       {play?.bubble &&

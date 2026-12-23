@@ -6,8 +6,8 @@ import * as z from "zod";
 import { Prisma } from "@/generated/prisma/client";
 import { db } from "@/lib/db";
 import { getCurrentGrower } from "@/lib/dal";
-import { CharacterNameSchema, type Character } from "@/lib/character-name";
-import { SAVE_FAILED, type FormState } from "@/lib/form-state";
+import { CharacterNameSchema } from "@/lib/character-name";
+import type { FormState } from "@/lib/form-state";
 import { lockTables, usedSlots } from "@/lib/placements-db";
 import { HarvestDaySchema, TableSchema, VarietySchema } from "@/lib/schemas";
 import { guarded } from "@/lib/action-guard";
@@ -179,20 +179,16 @@ export const updateVariety = guarded("farm.updateVariety", async function update
   redirect("/settings/varieties");
 });
 
-/** Names the farm's Plant Buddy or Farmer. Any Grower may; a blank name goes back to the default. */
-export const renameCharacter = guarded("farm.renameCharacter", async function renameCharacter(
-  who: Character,
-  name: string,
-): Promise<FormState> {
+/** Names the farm's Plant Buddy. Any Grower may; a blank name goes back to the default. */
+export const renameBuddy = guarded("farm.renameBuddy", async function renameBuddy(name: string): Promise<FormState> {
   const grower = await requireGrower();
-  if (who !== "buddy" && who !== "farmer") return { message: SAVE_FAILED };
   const parsed = CharacterNameSchema.safeParse(typeof name === "string" ? name : "");
   if (!parsed.success) {
     return { errors: { name: [parsed.error.issues[0].message] }, values: { name: String(name) } };
   }
   await db.farm.update({
     where: { id: grower.farmId },
-    data: who === "buddy" ? { buddyName: parsed.data } : { farmerName: parsed.data },
+    data: { buddyName: parsed.data },
   });
   revalidatePath("/", "layout");
   return { success: true, message: parsed.data ? "ตั้งชื่อแล้ว" : "กลับไปใช้ชื่อตั้งต้นแล้ว" };

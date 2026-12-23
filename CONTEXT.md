@@ -150,11 +150,11 @@ What the Farm earns by resolving things on time. Both rise by the same amount. X
 _Avoid_: points, score, แต้ม (ok in UI copy)
 
 **Farm Buddy**:
-The Farm's shared character: a **Farmer** the team dresses with **Items**, and a **Plant Buddy** that grows through five stages as the Level rises.
+The Farm's shared character: a **Plant Buddy** that grows through five stages as the Level rises and that the team dresses with **Items**. (There used to be a Farmer as well; it was dropped so there is one character to care for.)
 _Avoid_: avatar (ok in UI copy), mascot, pet
 
 **Item**:
-Something the Farmer can wear or hold, or a background, bought once with Coins in the **Shop**. Some unlock at a Level.
+Something the Plant Buddy can wear (a hat or a neck piece) or have beside it (a tool), or a background, bought once with Coins in the **Shop**. Some unlock at a Level.
 _Avoid_: reward, prize
 
 ### Assist
