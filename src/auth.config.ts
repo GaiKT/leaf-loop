@@ -10,6 +10,8 @@ export const authConfig = {
   callbacks: {
     authorized({ auth, request }) {
       if (PUBLIC_PATHS.includes(request.nextUrl.pathname)) return true;
+      // The redesign mockups use synthetic data only and exist only in development (the page 404s in production).
+      if (process.env.NODE_ENV !== "production" && request.nextUrl.pathname === "/design") return true;
       return !!auth?.user;
     },
     session({ session, token }) {
