@@ -3,12 +3,13 @@ import Link from "next/link";
 import { Meta, STEP_ICON } from "@/components/meta";
 import { notFound } from "next/navigation";
 import { BackLink } from "@/components/back-link";
-import { Meter } from "@/components/meter";
+import { TableSlots } from "@/components/table-slots";
 import { getCurrentGrower } from "@/lib/dal";
 import { addDays, daysBetween, formatThaiDate } from "@/lib/dates";
 import { loadFarmPlan } from "@/lib/farm-plan";
 import { formatCount, formatKg } from "@/lib/format";
 import { slotsUsedOn } from "@/lib/slots";
+import { tablePlacements } from "@/lib/table-placements";
 
 const UPCOMING_DAYS = 21;
 
@@ -17,7 +18,8 @@ export default async function TableDetailPage({ params }: { params: Promise<{ ta
   const grower = await getCurrentGrower();
   if (!grower) return null;
 
-  const { today, input, usage, schedule } = await loadFarmPlan(grower.farm);
+  const loaded = await loadFarmPlan(grower.farm);
+  const { today, input, usage, schedule } = loaded;
   const table = usage.find((u) => u.tableId === tableId);
   if (!table) notFound();
 
@@ -62,8 +64,6 @@ export default async function TableDetailPage({ params }: { params: Promise<{ ta
       .map((b) => ({ key: `p-${b.varietyId}-${b.harvestWeek}`, varietyId: b.varietyId, date: b.transplantDate, lateDays: 0, plants: b.plantsToTransplant, planned: true })),
   ].sort((a, b) => a.date.localeCompare(b.date) || b.lateDays - a.lateDays);
 
-  const percent = table.slotCount > 0 ? Math.min(100, (table.used / table.slotCount) * 100) : 0;
-
   return (
     <section className="space-y-5">
       <div>
@@ -72,12 +72,8 @@ export default async function TableDetailPage({ params }: { params: Promise<{ ta
       </div>
 
       <div className="card bg-base-100">
-        <div className="card-body gap-2 p-4">
-          <p className="text-sm">
-            <strong>{formatCount(table.used)}</strong> / {formatCount(table.slotCount)} หลุม · ว่าง{" "}
-            {formatCount(Math.max(table.free, 0))} หลุม
-          </p>
-          <Meter value={percent} label={`ใช้ ${table.used} จาก ${table.slotCount} หลุม`} />
+        <div className="card-body gap-3 p-5">
+          <TableSlots name={table.name} slotCount={table.slotCount} placements={tablePlacements(loaded, tableId)} list={false} />
           <p className="text-sm text-soft">
             {emptyFrom
               ? `ว่างทั้งโต๊ะ ${formatThaiDate(emptyFrom)}`

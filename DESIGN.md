@@ -410,6 +410,8 @@ main action on the screen; the soft variant drops it. Dropdown panels use daisyU
 
 **`plan-grid`**: from 1024px, a weeks × Varieties table in a card: sticky Variety column with a colour dot, this week's column tinted moss at 6% with a "สัปดาห์นี้" pill, "คาด / เป้า" per cell with kind chips (เก็บแล้ว neutral, กำลังปลูก moss, แผน dashed outline, เพาะไม่ทัน clay, ไม่รอด error), a รวม row with honey "ขาด" chips and a Slot row. It scrolls sideways and opens at this week. On a phone the same weeks are cards.
 
+**`slot-grid`**: a Table as round dots on a 3px gap, one per Slot, filled with the Variety colour of the Placement in it; free Slots are a hairline ring. 10–40 columns by size, dots at most 1.5rem. Pointing at a Placement row or its dots fades the others to 25% and scales its own to 110%. A "ใช้ X/Y หลุม · ว่าง Z" line sits above, with "เกิน N" in {colors.error} when a Table holds more plants than Slots.
+
 **`card-error`**: what a single card shows when it fails: its title, "ส่วนนี้โหลดไม่ขึ้น ส่วนอื่นของหน้ายังใช้ได้ตามปกติ" and a soft "ลองใหม่" button whose icon turns on hover. The rest of the page keeps working.
 
 **`first-run`**: a numbered three-step card (Tables, Varieties, Harvest Target) for a farm that is not set up. Done steps turn solid moss and are struck through; the next step is the card's primary button.
