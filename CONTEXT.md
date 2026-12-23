@@ -118,6 +118,63 @@ _Avoid_: job, todo, activity
 A **Task** whose day has passed without being completed.
 _Avoid_: late, missed
 
+**Routine**:
+A recurring chore the farm defines itself, due on chosen weekdays (e.g. "วัด EC/pH" every morning, "ล้างถัง" every Monday). Not done on its day means missed for that day; it does not carry over.
+_Avoid_: Task (Tasks come only from the schedule), chore, habit, งานซ้ำ
+
+**Reading**:
+The number a **Routine** may ask for when it is completed, with its label and unit (EC in mS/cm, pH).
+_Avoid_: measurement, log, ค่า
+
+### Team progress
+
+Progress belongs to the whole **Farm**, never to one **Grower**. Nobody is ranked.
+
+**Daily Quest**:
+Everything to resolve on a day: open **Tasks** due that day or earlier, plus that day's **Routines**. Done means resolved: completed, or a Sow skipped, or a nursery written off.
+_Avoid_: checklist, todo list, mission
+
+**Quest Day**:
+A closed day's outcome: complete, missed, or empty (nothing was due).
+_Avoid_: day log
+
+**Streak**:
+How many days in a row the **Daily Quest** was completed. Empty days neither extend nor break it.
+_Avoid_: combo, chain
+
+**Weekly Quest**:
+A week (Monday to Sunday) with no missed **Quest Day**.
+
+**XP** and **Coins**:
+What the Farm earns by resolving things on time. Both rise by the same amount. XP only grows and sets the **Level**; Coins are spent in the **Shop**. Kilograms harvested never earn either.
+_Avoid_: points, score, แต้ม (ok in UI copy)
+
+**Farm Buddy**:
+The Farm's shared character: a **Farmer** the team dresses with **Items**, and a **Plant Buddy** that grows through five stages as the Level rises.
+_Avoid_: avatar (ok in UI copy), mascot, pet
+
+**Item**:
+Something the Farmer can wear or hold, or a background, bought once with Coins in the **Shop**. Some unlock at a Level.
+_Avoid_: reward, prize
+
+### Assist
+
+**Actual Rates**:
+What a **Variety** really did over its recent **Batches** (survival, grams per plant, days to **Transplant**, **Grow-out** days), shown beside its settings. Applying them changes the Variety; sown Batches keep their copies.
+_Avoid_: stats, suggestions, ค่าแนะนำ
+
+**Ready Count**:
+How many seedlings were in hand at a **Batch**'s first **Transplant**. Survival is Ready Count ÷ sown, so seedlings discarded for lack of Slots are not counted as deaths.
+_Avoid_: survivors, available
+
+**Morning Digest**:
+The daily Telegram message with the day's **Daily Quest**, this week's kg against target and the **Streak**.
+_Avoid_: notification, alert, report
+
+**Quick Record**:
+Recording work by typing or saying a sentence. The AI proposes which **Tasks** or **Routines** it means; nothing is saved until a **Grower** confirms each one.
+_Avoid_: voice command, chat, AI input
+
 ## Flagged ambiguities
 
 - "ลงแปลง" comes from soil farming; in this context it means **Transplant** onto a **Table**, not planting into a soil plot.
