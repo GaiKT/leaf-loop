@@ -36,34 +36,38 @@ function taskLine(row: Extract<BoardRow, { type: "task" }>) {
   return `${row.title} — ${row.detail}${late}`;
 }
 
+export type DayWork = { overdue: string[]; today: string[]; routines: string[]; done: number };
+
+/** The day's open work as lines (overdue, today, Routines), and how many items are already done. */
+export function partitionRows(rows: BoardRow[]): DayWork {
+  const work: DayWork = { overdue: [], today: [], routines: [], done: 0 };
+  for (const row of rows) {
+    switch (row.type) {
+      case "missed":
+        work.overdue.push(row.title);
+        break;
+      case "task":
+        (row.lateDays ? work.overdue : work.today).push(taskLine(row));
+        break;
+      case "routine":
+        if (row.done) work.done++;
+        else work.routines.push(row.readingLabel ? `${row.title} (จด${row.readingLabel})` : row.title);
+        break;
+      case "done":
+        work.done++;
+        break;
+    }
+  }
+  return work;
+}
+
 /**
  * The Morning Digest as plain text, in a fixed order: summary, overdue work, today's Tasks, Routines, the
  * week's kg against target, the Streak and a link. It only uses farm data (Variety and Table names, counts,
  * kg, dates), never account names.
  */
 export function buildDigest(input: DigestInput): string {
-  const overdue: string[] = [];
-  const today: string[] = [];
-  const routines: string[] = [];
-  let done = 0;
-
-  for (const row of input.rows) {
-    switch (row.type) {
-      case "missed":
-        overdue.push(row.title);
-        break;
-      case "task":
-        (row.lateDays ? overdue : today).push(taskLine(row));
-        break;
-      case "routine":
-        if (row.done) done++;
-        else routines.push(row.readingLabel ? `${row.title} (จด${row.readingLabel})` : row.title);
-        break;
-      case "done":
-        done++;
-        break;
-    }
-  }
+  const { overdue, today, routines, done } = partitionRows(input.rows);
 
   const out: string[] = [`☀️ ${input.farmName} · ${input.dateLabel}`];
   if (input.summary?.trim()) out.push("", input.summary.trim());

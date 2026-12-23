@@ -3,7 +3,7 @@ import Link from "next/link";
 import { FarmOverview } from "@/components/farm-overview";
 import { boardNamesFor } from "@/lib/board-names";
 import { WeekSummary } from "@/components/week-summary";
-import { addDays, formatThaiDate, formatWeekdayShort, mondayOf } from "@/lib/dates";
+import { addDays, formatThaiDate, formatWeekdayShort, mondayOf, timeInBangkok } from "@/lib/dates";
 import { db } from "@/lib/db";
 import { farmPlanFor } from "@/lib/farm-plan";
 import { formatCount, formatKg } from "@/lib/format";
@@ -12,7 +12,9 @@ import { boardRows } from "@/lib/quest-board";
 import { loadQuest, recentKeys } from "@/lib/quest-db";
 import type { Task } from "@/lib/schedule";
 import { seedlingsOn } from "@/lib/seedlings";
+import { dailySummary } from "@/lib/summary-db";
 import { QuestBoard } from "./quest-board";
+import { SummaryRefresh } from "./summary-refresh";
 
 type Farm = { id: string; harvestWeekday: number };
 
@@ -74,6 +76,33 @@ export async function UpcomingCard({ farm }: { farm: Farm }) {
         </ol>
       )}
       {week.length === 0 && byDay.size > 0 && <p className="text-xs text-soft">7 วันข้างหน้าไม่มีงาน นี่คืองานถัดไป</p>}
+    </section>
+  );
+}
+
+/** The AI's short take on the day. Hidden when AI is off; says so plainly when the model is down. */
+export async function SummaryCard({ farm }: { farm: Farm }) {
+  const loaded = await plan(farm);
+  const summary = await dailySummary(farm, { plan: loaded });
+  if (summary.status === "off") return null;
+  return (
+    <section aria-labelledby="summary-title" className="card bg-base-100">
+      <div className="card-body gap-2 p-5">
+        <div className="flex items-center justify-between gap-2">
+          <h2 id="summary-title" className="text-sm font-medium">
+            สรุปเช้านี้
+          </h2>
+          <SummaryRefresh label={summary.status === "failed" ? "ลองอีกครั้ง" : "สรุปใหม่"} />
+        </div>
+        {summary.status === "ok" ? (
+          <>
+            <p className="text-[0.9375rem]">{summary.text}</p>
+            <p className="text-xs text-soft">AI เขียนตอน {timeInBangkok(summary.at)} น. · ตัวเลขมาจากแผน ไม่ได้ให้ AI คิดเอง</p>
+          </>
+        ) : (
+          <p className="text-sm">AI ไม่ว่างตอนนี้ ตัวเลขในหน้านี้ยังถูกต้องและใช้ได้ปกติ</p>
+        )}
+      </div>
     </section>
   );
 }

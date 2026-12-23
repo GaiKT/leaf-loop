@@ -35,6 +35,7 @@ model Farm {
   routines       Routine[]
   questDays      QuestDay[]
   ownedItems     OwnedItem[]
+  aiSummaries    AiSummary[]
 }
 
 model Grower {
@@ -247,4 +248,17 @@ model OwnedItem {
   createdAt DateTime @default(now())
 
   @@unique([farmId, itemId])
+}
+
+// The AI's two-or-three-sentence summary of a day, cached so pages and the digest ask the model once a day.
+model AiSummary {
+  id        String   @id @default(cuid())
+  farmId    String
+  farm      Farm     @relation(fields: [farmId], references: [id], onDelete: Cascade)
+  date      DateTime @db.Date
+  text      String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([farmId, date])
 }

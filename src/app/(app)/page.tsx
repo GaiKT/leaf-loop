@@ -6,6 +6,7 @@ import {
   FirstRun,
   QuestCard,
   QuestSkeleton,
+  SummaryCard,
   TablesCard,
   UpcomingCard,
   WeekCard,
@@ -76,6 +77,11 @@ export default async function TodayPage({
           </CardBoundary>
         </div>
         <div className="flex flex-col gap-6">
+          <CardBoundary title="สรุปเช้านี้">
+            <Suspense fallback={<CardSkeleton height="h-28" />}>
+              <SummaryCard farm={farm} />
+            </Suspense>
+          </CardBoundary>
           <CardBoundary title="ผักสัปดาห์นี้">
             <Suspense fallback={<CardSkeleton height="h-36" />}>
               <WeekCard farm={farm} />

@@ -7,6 +7,7 @@ import { formatKg } from "./format";
 import { logEvent, serializeError } from "./log";
 import { boardRows } from "./quest-board";
 import { loadQuest } from "./quest-db";
+import { dailySummary } from "./summary-db";
 import { sendTelegram, telegramConfig, type SendResult } from "./telegram";
 
 type Farm = { id: string; harvestWeekday: number };
@@ -92,7 +93,9 @@ export async function runMorningDigest(
 async function send(farm: Farm): Promise<SendResult> {
   let text: string;
   try {
-    text = await composeDigest(farm);
+    // The digest never waits on or depends on the AI: a failed summary just leaves it out.
+    const summary = await dailySummary(farm);
+    text = await composeDigest(farm, { summary: summary.status === "ok" ? summary.text : null });
   } catch (error) {
     logEvent("digest.compose.failed", { farmId: farm.id, error: serializeError(error) }, "error");
     return { ok: false, reason: "สร้างข้อความไม่สำเร็จ ดู log ของเซิร์ฟเวอร์" };
