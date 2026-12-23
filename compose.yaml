@@ -38,6 +38,11 @@ services:
       DATABASE_URL: postgresql://hydro:${POSTGRES_PASSWORD}@db:5432/hydro
       AUTH_SECRET: ${AUTH_SECRET:?set AUTH_SECRET in .env}
       AUTH_TRUST_HOST: "true"
+      # Optional farm AI model (OpenAI-compatible). Leave unset to run without AI.
+      AI_BASE_URL: ${AI_BASE_URL:-}
+      AI_API_KEY: ${AI_API_KEY:-}
+      AI_MODEL: ${AI_MODEL:-}
+      AI_DISABLE_THINKING: ${AI_DISABLE_THINKING:-}
     ports:
       # APP_BIND=127.0.0.1 keeps the app off the farm network, e.g. when it is reached only through the tunnel.
       - "${APP_BIND:-0.0.0.0}:${APP_PORT:-3000}:3000"

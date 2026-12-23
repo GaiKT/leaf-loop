@@ -1,7 +1,10 @@
 import { ChevronRight, KeyRound, Leaf, LogOut, Rows3, Target, Users, type LucideIcon } from "lucide-react";
 import Link from "next/link";
+import { checkAiConnection } from "@/app/actions/ai";
 import { logout } from "@/app/actions/auth";
+import { AiCard } from "@/components/ai-card";
 import { HarvestDayForm } from "@/components/harvest-day-form";
+import { aiConfig } from "@/lib/ai";
 import { getCurrentGrower } from "@/lib/dal";
 import { db } from "@/lib/db";
 
@@ -33,6 +36,9 @@ export default async function SettingsPage() {
     db.variety.count({ where: { farmId: grower.farmId } }),
   ]);
 
+  // Only the model name reaches the page; the address and key stay on the server.
+  const ai = aiConfig();
+
   return (
     <section className="space-y-6">
       <h1 className="text-2xl font-medium">ตั้งค่า</h1>
@@ -53,6 +59,8 @@ export default async function SettingsPage() {
         <Row Icon={Target} href="/settings/targets" title="เป้าผลผลิต" detail="อยากเก็บกี่ กก. ต่อสัปดาห์" />
         <Row Icon={Leaf} href="/settings/varieties" title="พันธุ์ผัก" detail={`${varietyCount} พันธุ์`} />
       </div>
+
+      <AiCard configured={ai !== null} model={ai?.model ?? null} check={checkAiConnection} />
 
       <div className="card divide-y divide-base-300 bg-base-100">
         <Row Icon={Users} href="/settings/growers" title="คนในฟาร์ม" detail={`คุณคือ ${grower.username}`} />

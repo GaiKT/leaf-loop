@@ -23,6 +23,9 @@ const ALLOWED_FIELDS = new Set([
   "durationMs",
   "status",
   "error",
+  // AI calls: which model and how it went. Never the prompt or the reply.
+  "model",
+  "outcome",
 ]);
 
 // Prisma messages quote the query and its arguments (what the grower typed), so only their code is kept.
