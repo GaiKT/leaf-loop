@@ -1,7 +1,23 @@
 import { redirect } from "next/navigation";
 import { NavProgress } from "@/components/nav-progress";
-import { AppChrome } from "@/components/shell/app-chrome";
+import { AppChrome, type BuddyBadge } from "@/components/shell/app-chrome";
 import { getCurrentGrower, hasAnyGrower } from "@/lib/dal";
+import { levelFromXp, stageForLevel } from "@/lib/level";
+import { logEvent, serializeError } from "@/lib/log";
+import { loadTotals, recentXp } from "@/lib/quest-db";
+
+/** The Farm Buddy in the header. If it can't be loaded the header shows a plain icon; the app carries on. */
+async function loadBadge(farmId: string): Promise<BuddyBadge | null> {
+  try {
+    const [{ xp }, recent] = await Promise.all([loadTotals(farmId), recentXp(farmId)]);
+    const { level } = levelFromXp(xp);
+    const before = levelFromXp(xp - recent).level;
+    return { level, stage: stageForLevel(level), levelUp: level > before };
+  } catch (error) {
+    logEvent("buddy.badge.failed", { farmId, error: serializeError(error) }, "error");
+    return null;
+  }
+}
 
 export default async function AppLayout({ children }: { children: React.ReactNode }) {
   const grower = await getCurrentGrower();
@@ -12,8 +28,9 @@ export default async function AppLayout({ children }: { children: React.ReactNod
   return (
     <>
       <NavProgress />
-      {/* The Plant Buddy grows with the farm's Level (issue 23); until then it is a seedling. */}
-      <AppChrome farm={{ name: grower.farm.name, stage: 2 }}>{children}</AppChrome>
+      <AppChrome farm={{ name: grower.farm.name }} buddy={await loadBadge(grower.farmId)}>
+        {children}
+      </AppChrome>
     </>
   );
 }

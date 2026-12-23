@@ -12,6 +12,11 @@ model Farm {
   name           String
   // 0 = Sunday ... 6 = Saturday
   harvestWeekday Int       @default(1)
+  // The Farmer's equipped Items, one per slot (ids from the catalogue in lib/shop.ts). null = nothing.
+  equipHat        String?
+  equipShirt      String?
+  equipTool       String?
+  equipBackground String?
   createdAt      DateTime  @default(now())
   growers        Grower[]
   varieties      Variety[]
@@ -19,6 +24,7 @@ model Farm {
   points         PointEntry[]
   routines       Routine[]
   questDays      QuestDay[]
+  ownedItems     OwnedItem[]
 }
 
 model Grower {
@@ -220,4 +226,15 @@ model QuestDay {
   createdAt DateTime     @default(now())
 
   @@unique([farmId, date])
+}
+
+// An Item from the catalogue (lib/shop.ts) that the farm bought.
+model OwnedItem {
+  id        String   @id @default(cuid())
+  farmId    String
+  farm      Farm     @relation(fields: [farmId], references: [id], onDelete: Cascade)
+  itemId    String
+  createdAt DateTime @default(now())
+
+  @@unique([farmId, itemId])
 }

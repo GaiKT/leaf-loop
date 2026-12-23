@@ -408,6 +408,14 @@ main action on the screen; the soft variant drops it. Dropdown panels use daisyU
 
 **`timeline`**: the "ถัดไป" list under the quest: a 1px hairline down the left with a sage ring per day, the date in weight 500 and the work in {typography.meta}. Not a card.
 
+**`level-badge`**: a small {colors.primary} pill with "N" in {typography.tab}, pinned to the lower right of the header avatar, so the Level is visible on every page. If the Level cannot be loaded, the avatar falls back to a plain Sprout icon with no badge. Reaching a new Level shows a short toast ("เลเวลอัป! ฟาร์มถึง Lv N") with the leaf burst; reduced motion keeps the toast and drops the burst.
+
+**`buddy-card`**: the top of the Farm Buddy page. The idling Plant Buddy for the current stage, "Lv N · <stage>", an XP `meter` toward the next Level with "อีก N XP ถึง Lv N+1", and two stat tiles below it: XP (never goes down) and Coins (what the shop spends).
+
+**`farmer-stage`**: a card holding the Farmer on its scene background (a soft gradient, or the equipped background Item), wearing the equipped hat, shirt and tool. Art follows `docs/art-spec.md`.
+
+**`shop`**: a card with the Coin balance in its header, slot filter chips (ทั้งหมด, หมวก, เสื้อ, เครื่องมือ, ฉากหลัง) and a three-column grid of Item tiles: the Item art, its Thai name and slot, then one action. The action is the price as a soft button (greyed and disabled when Coins are short), a lock with "Lv N" when not unlocked, "ใส่" when owned, or an outline "ถอด" when worn (the tile also takes a moss border and "· ใส่อยู่"). A refused purchase shows an `alert-error` with the reason. Empty states: "ฟาร์มยังไม่มีของสักชิ้น" when nothing is owned, "อีก N เหรียญจะซื้อ<item>ได้" naming the cheapest unlocked Item when nothing is affordable, and "ของที่เหลือยังล็อกอยู่" when every unlocked Item is owned.
+
 **`back-link`**: a 44px-tall {colors.primary} link with a chevron, above the page title. It returns to the page the grower actually came from (Today, Tables or Plan), not a fixed parent.
 
 **`skeleton`**: the loading state. It has the same shape as the real page (title, summary card, two list cards) in {colors.hairline} with {rounded.box} corners, so nothing jumps when data arrives. A thin moss-to-clay bar at the top of the viewport shows navigation progress.

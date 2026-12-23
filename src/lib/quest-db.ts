@@ -152,3 +152,12 @@ export async function recentKeys(farmId: string, seconds = 20): Promise<string[]
   });
   return rows.map((r) => r.key);
 }
+
+/** XP earned in the last few seconds, to tell whether the latest save took the farm up a Level. */
+export async function recentXp(farmId: string, seconds = 20): Promise<number> {
+  const sum = await db.pointEntry.aggregate({
+    where: { farmId, amount: { gt: 0 }, createdAt: { gte: new Date(Date.now() - seconds * 1000) } },
+    _sum: { amount: true },
+  });
+  return sum._sum.amount ?? 0;
+}

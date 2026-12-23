@@ -17,9 +17,15 @@ Do not imitate characters or the look of existing games. Any third-party asset g
 ## Acceptance criteria
 
 - [ ] Two or three options, viewable side by side on a phone.
-- [ ] The art spec is written down (`viewBox`, anchors, palette roles, file naming).
-- [ ] User choice recorded in this issue.
+- [x] The art spec is written down (`viewBox`, anchors, palette roles, file naming).
+- [x] User choice recorded in this issue.
 
 ## Blocked by
 
 - 16-ui-audit-and-redesign-mockups
+
+## Notes
+
+- Choice: the style drawn in the issue 16 mockups (`/design`), which the user approved at the issue 16 sign-off. Flat shapes, no outlines, soft round forms, a small dot-eye face. The art moved to `src/components/buddy/art.tsx`.
+- Side-by-side options: not drawn. The user approved the mockup style directly, so the step was skipped. Left unchecked; draw options here if the style is ever revisited.
+- Spec: `docs/art-spec.md`. Credits: `CREDITS.md` (all in-house, no third-party art).

@@ -1,4 +1,4 @@
-// In-house SVG art for the Farm Buddy (Plant Buddy, Farmer, Items, scenes). Art spec: docs/issues/22.
+// In-house SVG art for the Farm Buddy (Plant Buddy, Farmer, Items, scenes). Art spec: docs/art-spec.md.
 
 export const CUP = "oklch(36% 0.035 150)";
 const CUP_MESH = "oklch(46% 0.035 150)";
@@ -133,10 +133,14 @@ export function NetCup({
 }
 
 export type FarmerLook = {
-  hat?: "straw" | "cap" | null;
-  shirt?: "apron" | "raincoat" | "plain";
-  tool?: "can" | "scale" | null;
+  hat?: "straw" | "cap" | "bandana" | null;
+  shirt?: "apron" | "raincoat" | "overalls" | "plain";
+  tool?: "can" | "scale" | "shears" | null;
 };
+
+const CLAY = "oklch(62% 0.11 45)";
+const DENIM = "oklch(52% 0.07 240)";
+const STEEL = "oklch(72% 0.015 240)";
 
 /**
  * The Farmer, dressed in the equipped Items. `animate` adds breathing and blinking; each worn Item is keyed
@@ -171,6 +175,15 @@ export function Farmer({ look, className = "h-48", animate = false }: { look: Fa
             ))}
           </g>
         )}
+        {look.shirt === "overalls" && (
+          <g key="overalls" className={animate ? "mk-wear" : undefined}>
+            <path d="M58 126h44v38a10 10 0 0 1-10 10H68a10 10 0 0 1-10-10z" fill={DENIM} />
+            <path d="M62 126l-4-18M98 126l4-18" stroke={DENIM} strokeWidth="5" strokeLinecap="round" />
+            <rect x="70" y="136" width="20" height="14" rx="3" fill="oklch(46% 0.07 240)" />
+            <circle cx="62" cy="128" r="2.4" fill={BRASS} />
+            <circle cx="98" cy="128" r="2.4" fill={BRASS} />
+          </g>
+        )}
         <circle cx="44" cy="140" r="9" fill={skin} />
         <circle cx="116" cy="140" r="9" fill={skin} />
         {look.tool === "can" && (
@@ -190,6 +203,13 @@ export function Farmer({ look, className = "h-48", animate = false }: { look: Fa
             <path d="M118 162v8" stroke={INK} strokeWidth="1.4" />
           </g>
         )}
+        {look.tool === "shears" && (
+          <g key="shears" className={animate ? "mk-wear" : undefined}>
+            <circle cx="114" cy="150" r="5" fill="none" stroke={CLAY} strokeWidth="3.2" />
+            <circle cx="124" cy="152" r="5" fill="none" stroke={CLAY} strokeWidth="3.2" />
+            <path d="M118 146l16-20M121 148l18-16" stroke={STEEL} strokeWidth="3" strokeLinecap="round" />
+          </g>
+        )}
         <circle cx="80" cy="78" r="30" fill={skin} />
         <g className={animate ? "mk-blink mk-blink-late" : undefined}>
           <circle cx="69" cy="80" r="3" fill={INK} />
@@ -203,6 +223,19 @@ export function Farmer({ look, className = "h-48", animate = false }: { look: Fa
             <ellipse cx="80" cy="56" rx="48" ry="10" fill={STRAW} />
             <path d="M56 56c0-20 10-28 24-28s24 8 24 28z" fill={STRAW_LIGHT} />
             <rect x="56" y="48" width="48" height="6" fill={MOSS} />
+          </g>
+        )}
+        {look.hat === "bandana" && (
+          <g key="bandana" className={animate ? "mk-wear" : undefined}>
+            <path d="M51 70c0-24 13-34 29-34s29 10 29 34c-8-6-18-9-29-9s-21 3-29 9z" fill={CLAY} />
+            {[
+              [66, 52],
+              [82, 46],
+              [96, 56],
+            ].map(([cx, cy]) => (
+              <circle key={`${cx}-${cy}`} cx={cx} cy={cy} r="2.2" fill="oklch(92% 0.03 60)" />
+            ))}
+            <path d="M107 64l10 6-6 6" fill={CLAY} />
           </g>
         )}
         {look.hat === "cap" && (
@@ -254,6 +287,36 @@ export function ItemArt({ id, className = "size-16" }: { id: string; className?:
           {[28, 38, 48].map((cy) => (
             <circle key={cy} cx="36" cy={cy} r="1.8" fill="oklch(62% 0.1 80)" />
           ))}
+        </g>
+      )}
+      {id === "bandana" && (
+        <g>
+          <path d="M8 44c0-20 10-30 24-30s24 10 24 30c-7-5-15-7-24-7s-17 2-24 7z" fill={CLAY} />
+          {[
+            [22, 28],
+            [34, 22],
+            [44, 30],
+          ].map(([cx, cy]) => (
+            <circle key={`${cx}-${cy}`} cx={cx} cy={cy} r="2" fill="oklch(92% 0.03 60)" />
+          ))}
+          <path d="M54 40l7 5-5 5" fill={CLAY} />
+        </g>
+      )}
+      {id === "overalls" && (
+        <g>
+          <path d="M20 26l-3-14M44 26l3-14" stroke={DENIM} strokeWidth="4" strokeLinecap="round" />
+          <path d="M16 26h32v24a8 8 0 0 1-8 8H24a8 8 0 0 1-8-8z" fill={DENIM} />
+          <rect x="25" y="32" width="14" height="10" rx="2" fill="oklch(46% 0.07 240)" />
+          <circle cx="20" cy="28" r="2" fill={BRASS} />
+          <circle cx="44" cy="28" r="2" fill={BRASS} />
+        </g>
+      )}
+      {id === "shears" && (
+        <g>
+          <circle cx="20" cy="46" r="7" fill="none" stroke={CLAY} strokeWidth="4" />
+          <circle cx="34" cy="50" r="7" fill="none" stroke={CLAY} strokeWidth="4" />
+          <path d="M25 40l22-26M30 44l24-20" stroke={STEEL} strokeWidth="4" strokeLinecap="round" />
+          <circle cx="29" cy="40" r="2.4" fill={INK} />
         </g>
       )}
       {id === "watering-can" && (

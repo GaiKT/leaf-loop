@@ -1,28 +1,61 @@
 "use client";
 
-import { Plus } from "lucide-react";
+import { Plus, Sprout } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { BrandMark } from "@/components/brand-mark";
-import { CheerBuddy } from "@/components/buddy/motion";
+import { CheerBuddy, cheer } from "@/components/buddy/motion";
 import type { Stage } from "@/components/buddy/art";
 import { NAV, SETTINGS, sectionOf, type NavItem } from "./nav";
 import { QuickSheet } from "./quick-sheet";
 
 const EASE = "ease-[cubic-bezier(0.16,1,0.3,1)]";
 
-type Farm = { name: string; stage: Stage };
+type Farm = { name: string };
 
-function BuddyAvatar({ stage }: { stage: Stage }) {
+/** The farm's Level and Plant Buddy stage for the header; null when it could not be loaded. */
+export type BuddyBadge = { level: number; stage: Stage; levelUp: boolean };
+
+function BuddyAvatar({ buddy }: { buddy: BuddyBadge | null }) {
   return (
     <span className="relative grid size-10 shrink-0 place-items-center rounded-full bg-secondary/70">
-      <CheerBuddy stage={stage} className="size-9" />
+      {buddy ? (
+        <>
+          <CheerBuddy stage={buddy.stage} className="size-9" />
+          <span className="absolute -bottom-1 -right-1 rounded-full bg-primary px-1.5 text-[0.625rem] font-medium leading-4 text-primary-content">
+            {buddy.level}
+          </span>
+        </>
+      ) : (
+        <Sprout aria-hidden="true" className="size-5 text-secondary-content" strokeWidth={1.8} />
+      )}
     </span>
   );
 }
 
-function PhoneHeader({ farm, active }: { farm: Farm; active: string }) {
+/** A short note when the latest save took the farm up a Level. The Farm Buddy hops with it. */
+function LevelUpToast({ buddy }: { buddy: BuddyBadge | null }) {
+  const [open, setOpen] = useState(Boolean(buddy?.levelUp));
+  useEffect(() => {
+    if (!buddy?.levelUp) return;
+    cheer(null, true);
+    const timer = setTimeout(() => setOpen(false), 5000);
+    return () => clearTimeout(timer);
+  }, [buddy?.levelUp, buddy?.level]);
+  if (!open || !buddy) return null;
+  return (
+    <div className="toast toast-top toast-center z-30 pt-[max(0.75rem,env(safe-area-inset-top))]">
+      <div role="status" className="alert alert-success animate-pop shadow-lg">
+        <span>
+          เลเวลอัป! ฟาร์มถึง <strong>Lv {buddy.level}</strong>
+        </span>
+      </div>
+    </div>
+  );
+}
+
+function PhoneHeader({ farm, buddy, active }: { farm: Farm; buddy: BuddyBadge | null; active: string }) {
   return (
     <header className="sticky top-0 z-10 px-3 pt-3 lg:hidden">
       <div className="flex items-center gap-3 rounded-full border border-base-300/70 bg-base-100/95 p-2 shadow-[0_10px_26px_-16px_oklch(40%_0.06_145/0.35)]">
@@ -33,11 +66,11 @@ function PhoneHeader({ farm, active }: { farm: Farm; active: string }) {
         </div>
         <Link
           href="/buddy"
-          aria-label="ตัวละครของฟาร์ม และตั้งค่า"
+          aria-label={buddy ? `ตัวละครของฟาร์ม เลเวล ${buddy.level} และตั้งค่า` : "ตัวละครของฟาร์ม และตั้งค่า"}
           aria-current={active === "/buddy" ? "page" : undefined}
           className={`rounded-full transition-transform duration-300 ${EASE} hover:-translate-y-0.5 active:scale-95`}
         >
-          <BuddyAvatar stage={farm.stage} />
+          <BuddyAvatar buddy={buddy} />
         </Link>
       </div>
     </header>
@@ -85,7 +118,17 @@ function BottomBar({ active, onPlus }: { active: string; onPlus: () => void }) {
   );
 }
 
-function Sidebar({ farm, active, onPlus }: { farm: Farm; active: string; onPlus: () => void }) {
+function Sidebar({
+  farm,
+  buddy,
+  active,
+  onPlus,
+}: {
+  farm: Farm;
+  buddy: BuddyBadge | null;
+  active: string;
+  onPlus: () => void;
+}) {
   return (
     <aside className="hidden border-r border-base-300/70 bg-base-100/60 lg:block">
       <div className="sticky top-0 flex h-dvh flex-col gap-6 px-4 py-6">
@@ -128,10 +171,14 @@ function Sidebar({ farm, active, onPlus }: { farm: Farm; active: string; onPlus:
             active === "/buddy" ? "bg-primary/12" : "bg-base-100 hover:bg-base-200"
           }`}
         >
-          <CheerBuddy stage={farm.stage} className="size-12" />
+          {buddy ? (
+            <CheerBuddy stage={buddy.stage} className="size-12" />
+          ) : (
+            <Sprout aria-hidden="true" className="size-8 text-primary" strokeWidth={1.8} />
+          )}
           <span className="leading-tight">
-            <span className="block font-medium">ตัวละครของฟาร์ม</span>
-            <span className="block text-sm text-soft">ดูและแต่งตัว</span>
+            <span className="block font-medium">{buddy ? `Lv ${buddy.level} · ตัวละครของฟาร์ม` : "ตัวละครของฟาร์ม"}</span>
+            <span className="block text-sm text-soft">ดู แต่งตัว และร้านค้า</span>
           </span>
         </Link>
       </div>
@@ -140,20 +187,29 @@ function Sidebar({ farm, active, onPlus }: { farm: Farm; active: string; onPlus:
 }
 
 /** The signed-in app's frame: phone header and five-item bar, or a sidebar from 1024px. */
-export function AppChrome({ farm, children }: { farm: Farm; children: React.ReactNode }) {
+export function AppChrome({
+  farm,
+  buddy,
+  children,
+}: {
+  farm: Farm;
+  buddy: BuddyBadge | null;
+  children: React.ReactNode;
+}) {
   const active = sectionOf(usePathname());
   const [sheet, setSheet] = useState(false);
   const openSheet = () => setSheet(true);
 
   return (
     <div className="min-h-dvh lg:grid lg:grid-cols-[16rem_1fr]">
-      <Sidebar farm={farm} active={active} onPlus={openSheet} />
+      <Sidebar farm={farm} buddy={buddy} active={active} onPlus={openSheet} />
       <div className="mx-auto flex min-h-dvh w-full max-w-xl flex-col lg:max-w-6xl">
-        <PhoneHeader farm={farm} active={active} />
+        <PhoneHeader farm={farm} buddy={buddy} active={active} />
         <main className="flex-1 px-4 pb-32 pt-5 lg:px-10 lg:pb-10 lg:pt-8">{children}</main>
       </div>
       <BottomBar active={active} onPlus={openSheet} />
       <QuickSheet open={sheet} onClose={() => setSheet(false)} />
+      <LevelUpToast key={buddy?.levelUp ? buddy.level : 0} buddy={buddy} />
     </div>
   );
 }

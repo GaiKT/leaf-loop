@@ -1,13 +1,17 @@
 import { ChevronRight, Coins, Settings, Sparkles } from "lucide-react";
 import Link from "next/link";
 import { Suspense } from "react";
-import { PlantBuddy } from "@/components/buddy/art";
 import { CardBoundary } from "@/components/card-boundary";
+import { CheerBuddy } from "@/components/buddy/motion";
+import { Meter } from "@/components/meter";
+import { FarmerStage, Shop } from "@/components/shop";
 import { CardSkeleton } from "@/components/today/cards";
 import { getCurrentGrower } from "@/lib/dal";
 import { formatThaiDate, fromDbDate } from "@/lib/dates";
 import { db } from "@/lib/db";
+import { STAGE_NAME, levelFromXp, stageForLevel } from "@/lib/level";
 import type { PointReason } from "@/lib/points";
+import type { Equipped } from "@/lib/shop";
 import { loadTotals } from "@/lib/quest-db";
 
 const REASON: Record<PointReason, string> = {
@@ -20,9 +24,24 @@ const REASON: Record<PointReason, string> = {
   PURCHASE: "ซื้อของในร้าน",
 };
 
-async function Totals({ farmId }: { farmId: string }) {
+async function BuddyCard({ farmId }: { farmId: string }) {
   const { xp, coins } = await loadTotals(farmId);
+  const info = levelFromXp(xp);
+  const stage = stageForLevel(info.level);
   return (
+    <div className="flex flex-col gap-3">
+      <div className="card bg-base-100">
+        <div className="card-body items-center gap-2 text-center">
+          <CheerBuddy stage={stage} className="size-36" />
+          <p className="text-lg font-medium">
+            Lv {info.level} · {STAGE_NAME[stage]}
+          </p>
+          <div className="w-full max-w-xs space-y-1">
+            <Meter value={info.intoLevel} max={info.levelSize} label="XP ถึงเลเวลถัดไป" />
+            <p className="text-xs text-soft">อีก {info.toNext.toLocaleString("th-TH")} XP ถึง Lv {info.level + 1}</p>
+          </div>
+        </div>
+      </div>
     <div className="grid grid-cols-2 gap-3">
       <div className="card bg-base-100 p-4">
         <p className="inline-flex items-center gap-1.5 text-sm text-soft">
@@ -36,6 +55,29 @@ async function Totals({ farmId }: { farmId: string }) {
         </p>
         <p className="text-3xl font-semibold tabular-nums">{coins.toLocaleString("th-TH")}</p>
       </div>
+    </div>
+    </div>
+  );
+}
+
+async function FarmerAndShop({ farmId }: { farmId: string }) {
+  const [{ xp, coins }, farm, owned] = await Promise.all([
+    loadTotals(farmId),
+    db.farm.findUniqueOrThrow({ where: { id: farmId } }),
+    db.ownedItem.findMany({ where: { farmId }, select: { itemId: true } }),
+  ]);
+  const equipped: Equipped = {
+    hat: farm.equipHat,
+    shirt: farm.equipShirt,
+    tool: farm.equipTool,
+    background: farm.equipBackground,
+  };
+  return (
+    <div className="flex flex-col gap-5">
+      <section aria-label="ชาวสวนของฟาร์ม" className="card bg-base-100 p-3">
+        <FarmerStage equipped={equipped} />
+      </section>
+      <Shop level={levelFromXp(xp).level} coins={coins} owned={owned.map((o) => o.itemId)} equipped={equipped} />
     </div>
   );
 }
@@ -88,16 +130,14 @@ export default async function BuddyPage() {
 
       <div className="flex flex-col gap-5 lg:grid lg:grid-cols-2 lg:items-start">
         <div className="flex flex-col gap-5">
-          <div className="card bg-base-100">
-            <div className="card-body items-center gap-2 text-center">
-              <PlantBuddy stage={2} className="size-36" animate />
-              <p className="font-medium">ต้นกล้าของฟาร์ม</p>
-              <p className="max-w-xs text-sm text-soft">ทำเควสประจำวันให้ครบ ต้นนี้จะโตไปพร้อมกับฟาร์ม</p>
-            </div>
-          </div>
-          <CardBoundary title="แต้มของฟาร์ม">
-            <Suspense fallback={<CardSkeleton height="h-24" />}>
-              <Totals farmId={grower.farmId} />
+          <CardBoundary title="ต้นผักของฟาร์ม">
+            <Suspense fallback={<CardSkeleton height="h-72" />}>
+              <BuddyCard farmId={grower.farmId} />
+            </Suspense>
+          </CardBoundary>
+          <CardBoundary title="ร้านค้า">
+            <Suspense fallback={<CardSkeleton height="h-96" />}>
+              <FarmerAndShop farmId={grower.farmId} />
             </Suspense>
           </CardBoundary>
         </div>
