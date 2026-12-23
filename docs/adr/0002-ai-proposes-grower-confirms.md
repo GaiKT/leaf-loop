@@ -7,3 +7,5 @@ Nothing is written until a Grower presses ยืนยัน on a card, and that
 We chose this over letting the model write directly, or auto-saving when it seems confident, because a wrong record (a harvest on the wrong Table, a sow counted twice) costs more to notice and undo than one tap costs to confirm, and because the model's output then can never reach the database by a path the forms don't also guard. The sentence itself is sent only to the farm's own model and is never stored or logged; server-function argument logging is turned off in development for the same reason.
 
 Consequences: Quick Record needs AI to be configured; without it the sheet falls back to today's open Tasks as links. Model mistakes cost a tap to dismiss or correct, never a bad row.
+
+Voice uses the browser's own speech recognition (`th-TH`) only to fill the text box, which the Grower can edit before sending; the same confirm step applies. Some browsers (Chrome among them) do that recognition on their vendor's servers, so the mic is a convenience the Grower chooses, never required: typing and the keyboard's dictation always work.

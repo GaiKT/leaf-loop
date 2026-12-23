@@ -9,6 +9,7 @@ import { NETWORK_FAILED } from "@/lib/form-state";
 import type { OpenTaskItem } from "@/lib/open-tasks";
 import { MAX_TEXT } from "@/lib/quick-record";
 import { QuickCards } from "./quick-cards";
+import { VoiceButton } from "./voice-button";
 
 function TaskLinks({ items, onNavigate }: { items: OpenTaskItem[]; onNavigate: () => void }) {
   if (items.length === 0) return <p className="px-2 py-4 text-center text-sm text-soft">วันนี้ไม่มีงานจากแผน</p>;
@@ -89,14 +90,17 @@ function QuickRecord({ data, onNavigate }: { data: Extract<QuickSheetResult, { a
           placeholder="เช่น เพาะกรีนโอ๊ค 99 ต้น เติมน้ำแล้ว วัด pH ได้ 6.2"
           className="textarea min-h-24 w-full rounded-box text-base"
         />
-        <button type="submit" disabled={busy || !text.trim()} className="btn btn-primary btn-soft">
-          {busy ? (
-            <span className="loading loading-spinner loading-sm" aria-hidden="true" />
-          ) : (
-            <SendHorizontal aria-hidden="true" className="size-5" />
-          )}
-          {busy ? "กำลังอ่าน…" : "อ่านข้อความ"}
-        </button>
+        <div className="flex flex-wrap gap-2">
+          <VoiceButton text={text} onText={(heard) => setText(heard.slice(0, MAX_TEXT))} disabled={busy} />
+          <button type="submit" disabled={busy || !text.trim()} className="btn btn-primary btn-soft flex-1">
+            {busy ? (
+              <span className="loading loading-spinner loading-sm" aria-hidden="true" />
+            ) : (
+              <SendHorizontal aria-hidden="true" className="size-5" />
+            )}
+            {busy ? "กำลังอ่าน…" : "อ่านข้อความ"}
+          </button>
+        </div>
       </form>
 
       <div aria-live="polite" className="flex flex-col gap-2">
