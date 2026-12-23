@@ -117,3 +117,44 @@ export const WEEKDAYS = [
   { value: 6, label: "วันเสาร์" },
   { value: 0, label: "วันอาทิตย์" },
 ];
+
+const optionalText = (label: string, max: number) =>
+  z
+    .string()
+    .trim()
+    .max(max, { error: `${label}ต้องไม่เกิน ${max} ตัวอักษร` })
+    .transform((v) => (v === "" ? null : v));
+
+export const RoutineSchema = z
+  .object({
+    name: name("ชื่องาน"),
+    weekdays: z
+      .array(z.coerce.number().int().min(0).max(6))
+      .min(1, { error: "เลือกอย่างน้อย 1 วัน" })
+      .transform((days) => [...new Set(days)].sort()),
+    readingLabel: optionalText("ชื่อค่าที่วัด", 20),
+    readingUnit: optionalText("หน่วย", 12),
+  })
+  .refine((r) => r.readingUnit === null || r.readingLabel !== null, {
+    error: "ใส่ชื่อค่าที่วัดด้วย",
+    path: ["readingLabel"],
+  });
+
+// A Reading as typed: a number, at most 3 decimals, within a sane range for farm measurements.
+export const ReadingSchema = z.object({
+  reading: z
+    .string()
+    .trim()
+    .min(1, { error: "กรุณากรอกค่าที่วัดได้" })
+    .regex(/^-?\d+(\.\d+)?$/, { error: "กรุณากรอกเป็นตัวเลข" })
+    .transform(Number)
+    .pipe(
+      z
+        .number()
+        .min(-1000, { error: "ค่าต้องไม่น้อยกว่า -1,000" })
+        .max(100000, { error: "ค่าต้องไม่เกิน 100,000" })
+        .refine((n) => Math.abs(n * 1000 - Math.round(n * 1000)) < 1e-6, {
+          error: "ใส่ทศนิยมได้ไม่เกิน 3 ตำแหน่ง",
+        }),
+    ),
+});

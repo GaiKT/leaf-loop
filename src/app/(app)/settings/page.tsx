@@ -1,4 +1,4 @@
-import { ChevronRight, KeyRound, Leaf, LogOut, Rows3, Target, Users, type LucideIcon } from "lucide-react";
+import { ChevronRight, Droplets, KeyRound, Leaf, LogOut, Rows3, Target, Users, type LucideIcon } from "lucide-react";
 import Link from "next/link";
 import { checkAiConnection } from "@/app/actions/ai";
 import { logout } from "@/app/actions/auth";
@@ -27,13 +27,14 @@ export default async function SettingsPage() {
   const grower = await getCurrentGrower();
   if (!grower) return null; // the layout has already redirected
 
-  const [tables, varietyCount] = await Promise.all([
+  const [tables, varietyCount, routineCount] = await Promise.all([
     db.table.aggregate({
       where: { farmId: grower.farmId },
       _count: true,
       _sum: { slotCount: true },
     }),
     db.variety.count({ where: { farmId: grower.farmId } }),
+    db.routine.count({ where: { farmId: grower.farmId, archived: false } }),
   ]);
 
   // Only the model name reaches the page; the address and key stay on the server.
@@ -58,6 +59,12 @@ export default async function SettingsPage() {
         />
         <Row Icon={Target} href="/settings/targets" title="เป้าผลผลิต" detail="อยากเก็บกี่ กก. ต่อสัปดาห์" />
         <Row Icon={Leaf} href="/settings/varieties" title="พันธุ์ผัก" detail={`${varietyCount} พันธุ์`} />
+        <Row
+          Icon={Droplets}
+          href="/settings/routines"
+          title="งานประจำ"
+          detail={routineCount > 0 ? `${routineCount} งาน` : "เช่น วัด EC/pH ล้างถัง"}
+        />
       </div>
 
       <AiCard configured={ai !== null} model={ai?.model ?? null} check={checkAiConnection} />

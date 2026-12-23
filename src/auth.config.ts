@@ -1,7 +1,8 @@
 import type { NextAuthConfig } from "next-auth";
 
 // /api/health only says whether the database answers, so the error screen can tell an outage apart.
-const PUBLIC_PATHS = ["/login", "/setup", "/api/health"];
+// /api/tick checks its own shared secret (CRON_SECRET).
+const PUBLIC_PATHS = ["/login", "/setup", "/api/health", "/api/tick"];
 
 // Edge-safe part of the auth config, shared with proxy.ts. No DB or hashing in here.
 export const authConfig = {

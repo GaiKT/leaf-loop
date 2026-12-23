@@ -54,6 +54,11 @@ export function toDbDate(date: IsoDate): Date {
 // (e.g. "อ." on the server, "อังคาร" in Chrome once a year is added), and a date rendered on both sides
 // must read the same or React reports a hydration mismatch.
 const WEEKDAY_SHORT = ["อา.", "จ.", "อ.", "พ.", "พฤ.", "ศ.", "ส."];
+
+/** "จ.", "อ." … for a date. */
+export function formatWeekdayShort(date: IsoDate) {
+  return WEEKDAY_SHORT[weekdayOf(date)];
+}
 const MONTH_SHORT = ["ม.ค.", "ก.พ.", "มี.ค.", "เม.ย.", "พ.ค.", "มิ.ย.", "ก.ค.", "ส.ค.", "ก.ย.", "ต.ค.", "พ.ย.", "ธ.ค."];
 const MONTH_LONG = [
   "มกราคม",

@@ -400,6 +400,14 @@ main action on the screen; the soft variant drops it. Dropdown panels use daisyU
 
 **`tab-active`**: the current tab. It has a moss tint at 12%, {colors.primary} text, weight 500, icon stroke 2.2, and `aria-current="page"`. The icon pops in from 80% scale once, without overshoot.
 
+**`quest-board`**: Today's main card. A header with "เควสวันนี้", the Streak chip (honey tint, flame icon, "ไฟ N วันติด", hidden at 0) and one line of status: "เหลืออีก N อย่าง · ทำครบได้ +20", "ครบแล้ว ทีมได้โบนัส +20" in {colors.primary}, or "วันนี้ว่าง" instead of 0/0. Below it a tray of up to 8 net cups that fill with the share done, and the count (30px, tabular). Then the rows, separated by 50% hairlines: a 40px step icon (moss tint, clay tint when late, solid moss with a drawn check when done), title and detail, and on the right the row's action (the first open row solid, the rest soft) or its points. Late Sows of one Variety fold into one row with "เพาะช้า" per week and "ข้ามทั้ง N รุ่น". Routines with a Reading take a decimal input inline. The footer shows this week's days as dots (moss with a check when complete, clay ring when missed, moss ring for today) and "ไม่พลาดเลยทั้งสัปดาห์ +50".
+
+**`card-error`**: what a single card shows when it fails: its title, "ส่วนนี้โหลดไม่ขึ้น ส่วนอื่นของหน้ายังใช้ได้ตามปกติ" and a soft "ลองใหม่" button whose icon turns on hover. The rest of the page keeps working.
+
+**`first-run`**: a numbered three-step card (Tables, Varieties, Harvest Target) for a farm that is not set up. Done steps turn solid moss and are struck through; the next step is the card's primary button.
+
+**`timeline`**: the "ถัดไป" list under the quest: a 1px hairline down the left with a sage ring per day, the date in weight 500 and the work in {typography.meta}. Not a card.
+
 **`back-link`**: a 44px-tall {colors.primary} link with a chevron, above the page title. It returns to the page the grower actually came from (Today, Tables or Plan), not a fixed parent.
 
 **`skeleton`**: the loading state. It has the same shape as the real page (title, summary card, two list cards) in {colors.hairline} with {rounded.box} corners, so nothing jumps when data arrives. A thin moss-to-clay bar at the top of the viewport shows navigation progress.

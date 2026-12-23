@@ -16,6 +16,9 @@ model Farm {
   growers        Grower[]
   varieties      Variety[]
   tables         Table[]
+  points         PointEntry[]
+  routines       Routine[]
+  questDays      QuestDay[]
 }
 
 model Grower {
@@ -140,4 +143,81 @@ model LoginAttempt {
   failures    Int
   windowStart DateTime
   lockedUntil DateTime?
+}
+
+enum PointReason {
+  TASK_ON_TIME
+  TASK_LATE
+  TASK_RESOLVED
+  ROUTINE
+  DAILY_QUEST
+  WEEKLY_QUEST
+  PURCHASE
+}
+
+// Append-only ledger of XP and Coins. One entry per thing ever (the key), so a record that is undone and
+// done again pays once. It is also the record of what was resolved on each day. See lib/points.ts.
+model PointEntry {
+  id        String      @id @default(cuid())
+  farmId    String
+  farm      Farm        @relation(fields: [farmId], references: [id], onDelete: Cascade)
+  key       String
+  // Positive for earnings, negative for purchases, 0 for an item resolved without pay (skip, write-off).
+  amount    Int
+  reason    PointReason
+  // The day it was recorded (Bangkok).
+  day       DateTime    @db.Date
+  // When the resolved item was due, for closing past Quest Days. null for bonuses and purchases.
+  dueDate   DateTime?   @db.Date
+  createdAt DateTime    @default(now())
+
+  @@unique([farmId, key])
+  @@index([farmId, day])
+}
+
+// A recurring chore, e.g. "วัด EC/pH" every morning. It may ask for a Reading (a number with a unit).
+model Routine {
+  id           String              @id @default(cuid())
+  farmId       String
+  farm         Farm                @relation(fields: [farmId], references: [id], onDelete: Cascade)
+  name         String
+  // Weekdays it is due: 0 = Sunday ... 6 = Saturday.
+  weekdays     Int[]
+  readingLabel String?
+  readingUnit  String?
+  paused       Boolean             @default(false)
+  archived     Boolean             @default(false)
+  createdAt    DateTime            @default(now())
+  completions  RoutineCompletion[]
+
+  @@unique([farmId, name])
+}
+
+model RoutineCompletion {
+  id        String   @id @default(cuid())
+  routineId String
+  routine   Routine  @relation(fields: [routineId], references: [id], onDelete: Cascade)
+  date      DateTime @db.Date
+  reading   Decimal? @db.Decimal(10, 3)
+  createdAt DateTime @default(now())
+
+  @@unique([routineId, date])
+}
+
+enum QuestOutcome {
+  COMPLETE
+  MISSED
+  EMPTY
+}
+
+// A closed day of the Daily Quest, written once by the farm tick. A day with no row counts as EMPTY.
+model QuestDay {
+  id        String       @id @default(cuid())
+  farmId    String
+  farm      Farm         @relation(fields: [farmId], references: [id], onDelete: Cascade)
+  date      DateTime     @db.Date
+  outcome   QuestOutcome
+  createdAt DateTime     @default(now())
+
+  @@unique([farmId, date])
 }

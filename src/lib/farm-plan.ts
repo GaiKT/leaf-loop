@@ -1,3 +1,4 @@
+import { cache } from "react";
 import { fromDbDate, todayInBangkok } from "@/lib/dates";
 import { db } from "@/lib/db";
 import { buildSchedule, type ScheduleInput } from "@/lib/schedule";
@@ -79,3 +80,11 @@ export async function loadFarmPlan(farm: { id: string; harvestWeekday: number })
     placementTable,
   };
 }
+
+/**
+ * The same plan, loaded once per request however many cards on a page ask for it. Server Components only
+ * (React's cache does nothing elsewhere).
+ */
+export const farmPlanFor = cache((farmId: string, harvestWeekday: number) =>
+  loadFarmPlan({ id: farmId, harvestWeekday }),
+);

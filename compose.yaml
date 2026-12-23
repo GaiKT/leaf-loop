@@ -43,9 +43,32 @@ services:
       AI_API_KEY: ${AI_API_KEY:-}
       AI_MODEL: ${AI_MODEL:-}
       AI_DISABLE_THINKING: ${AI_DISABLE_THINKING:-}
+      # Shared with the cron service below; the tick route refuses any call without it.
+      CRON_SECRET: ${CRON_SECRET:?set CRON_SECRET in .env}
     ports:
       # APP_BIND=127.0.0.1 keeps the app off the farm network, e.g. when it is reached only through the tunnel.
       - "${APP_BIND:-0.0.0.0}:${APP_PORT:-3000}:3000"
+    networks: [internal]
+
+  # Calls the farm tick every 5 minutes: closes finished quest days and weeks (and sends the morning digest).
+  # The tick is idempotent, so a restart or a missed run does no harm.
+  cron:
+    image: curlimages/curl:8.11.1
+    restart: unless-stopped
+    depends_on:
+      - app
+    environment:
+      CRON_SECRET: ${CRON_SECRET:?set CRON_SECRET in .env}
+    entrypoint:
+      - sh
+      - -c
+      - |
+        sleep 30
+        while true; do
+          curl -fsS -m 120 --output /tmp/tick.json -X POST -H "Authorization: Bearer $$CRON_SECRET" http://app:3000/api/tick \
+            || echo "farm tick failed at $$(date)"
+          sleep 300
+        done
     networks: [internal]
 
   # Optional: reaches the app from outside through a Cloudflare Tunnel, with no router port opened.

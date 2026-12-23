@@ -9,6 +9,9 @@ import { db } from "@/lib/db";
 import { doneUrl } from "@/lib/done";
 import type { FormState } from "@/lib/form-state";
 import { lockBatch } from "@/lib/placements-db";
+import { loadFarmPlan } from "@/lib/farm-plan";
+import { harvestKey, taskAward } from "@/lib/points";
+import { award, dueDateOf, settleDailyQuest } from "@/lib/quest-db";
 import { HarvestSchema } from "@/lib/schemas";
 import { guarded } from "@/lib/action-guard";
 
@@ -44,6 +47,9 @@ export const completeHarvest = guarded("harvest.completeHarvest", async function
   });
   if (!owned) return { message: "ไม่พบรายการเก็บเกี่ยวนี้", values };
 
+  const plan = await loadFarmPlan(grower.farm);
+  const dueDate = dueDateOf(plan.schedule, (t) => t.kind === "HARVEST" && t.placementId === placementId, plan.today);
+
   try {
     await db.$transaction(async (tx) => {
       await lockBatch(tx, owned.batchId);
@@ -72,12 +78,15 @@ export const completeHarvest = guarded("harvest.completeHarvest", async function
       if (stillGrowing === 0 && batch.nurseryRemaining === 0) {
         await tx.batch.update({ where: { id: batch.id }, data: { status: "CLOSED" } });
       }
+      // Points for finishing the Task, never for the kilograms.
+      await award(tx, grower.farmId, taskAward(harvestKey(placementId), dueDate, plan.today), plan.today);
     });
   } catch (error) {
     if (error instanceof Rejected) return error.state;
     throw error;
   }
 
+  await settleDailyQuest(grower.farm);
   revalidatePath("/", "layout");
   redirect(doneUrl({ kind: "harvest", kg: parsed.data.harvestKg, batchId: owned.batchId }));
 });

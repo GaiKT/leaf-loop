@@ -9,6 +9,9 @@ import { db } from "@/lib/db";
 import { doneUrl } from "@/lib/done";
 import type { FormState } from "@/lib/form-state";
 import { lockBatch, lockTables, usedSlots } from "@/lib/placements-db";
+import { loadFarmPlan } from "@/lib/farm-plan";
+import { resolvedAward, taskAward, transplantKey, writeOffKey } from "@/lib/points";
+import { award, dueDateOf, settleDailyQuest } from "@/lib/quest-db";
 import { readyCountAfterTransplant } from "@/lib/ready-count";
 import { TransplantSchema } from "@/lib/schemas";
 import { guarded } from "@/lib/action-guard";
@@ -64,6 +67,9 @@ export const completeTransplant = guarded("transplant.completeTransplant", async
   if (placed > available) {
     return { message: "ย้ายเกินจำนวนต้นที่มี", values };
   }
+
+  const plan = await loadFarmPlan(grower.farm);
+  const dueDate = dueDateOf(plan.schedule, (t) => t.kind === "TRANSPLANT" && t.batchId === batchId, plan.today);
 
   try {
     await db.$transaction(async (tx) => {
@@ -124,12 +130,14 @@ export const completeTransplant = guarded("transplant.completeTransplant", async
           readyCount: readyCountAfterTransplant(batch, available),
         },
       });
+      await award(tx, grower.farmId, taskAward(transplantKey(batchId, plan.today), dueDate, plan.today), plan.today);
     });
   } catch (error) {
     if (error instanceof Rejected) return error.state;
     throw error;
   }
 
+  await settleDailyQuest(grower.farm);
   revalidatePath("/", "layout");
   redirect(doneUrl({ kind: "transplant", plants: placed, batchId }));
 });
@@ -141,6 +149,9 @@ export const completeTransplant = guarded("transplant.completeTransplant", async
 export const writeOffNursery = guarded("transplant.writeOffNursery", async function writeOffNursery(batchId: string): Promise<FormState> {
   const grower = await getCurrentGrower();
   if (!grower) redirect("/login");
+
+  const plan = await loadFarmPlan(grower.farm);
+  const dueDate = dueDateOf(plan.schedule, (t) => t.kind === "TRANSPLANT" && t.batchId === batchId, plan.today);
 
   try {
     await db.$transaction(async (tx) => {
@@ -156,12 +167,15 @@ export const writeOffNursery = guarded("transplant.writeOffNursery", async funct
         where: { id: batchId },
         data: { nurseryRemaining: 0, ...(growing === 0 ? { status: "CLOSED" } : {}) },
       });
+      // Writing off resolves the Transplant Task in today's quest, for no points.
+      await award(tx, grower.farmId, resolvedAward(writeOffKey(batchId), dueDate), plan.today);
     });
   } catch (error) {
     if (error instanceof Rejected) return error.state;
     throw error;
   }
 
+  await settleDailyQuest(grower.farm);
   revalidatePath("/", "layout");
   redirect(`/batches/${batchId}`);
 });
