@@ -80,6 +80,39 @@ export function SowEditForm({
   );
 }
 
+export function ReadyCountForm({
+  action,
+  readyCount,
+  min,
+  max,
+}: {
+  action: Action;
+  readyCount: number | null;
+  min: number;
+  max: number;
+}) {
+  const { state, pending, clear, onSubmit } = useSubmit(action);
+
+  return (
+    <form onSubmit={onSubmit} onChange={clear} className="space-y-4">
+      <Field
+        label="ต้นกล้าพร้อมย้าย (ตอนย้ายปลูกครั้งแรก)"
+        name="readyCount"
+        type="number"
+        numeric
+        suffix="ต้น"
+        defaultValue={readyCount ?? ""}
+        hint={`ใส่ได้ ${min}–${max} ต้น`}
+        errors={state?.errors?.readyCount}
+      />
+      <Result state={state} />
+      <button type="submit" disabled={pending} aria-busy={pending} className="btn btn-soft btn-primary h-12 w-full">
+        {pending ? "กำลังบันทึก…" : "บันทึก"}
+      </button>
+    </form>
+  );
+}
+
 export type PlacementEditValues = {
   tableId: string | null;
   plantCount: number;

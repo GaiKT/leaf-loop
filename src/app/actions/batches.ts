@@ -8,7 +8,8 @@ import { fromDbDate, todayInBangkok, toDbDate } from "@/lib/dates";
 import { db } from "@/lib/db";
 import type { FormState } from "@/lib/form-state";
 import { lockBatch, lockTables, usedSlots } from "@/lib/placements-db";
-import { HarvestSchema, PlacementSchema, SowSchema } from "@/lib/schemas";
+import { readyCountBounds, readyCountError, reconcileReadyCount } from "@/lib/ready-count";
+import { HarvestSchema, PlacementSchema, ReadyCountSchema, SowSchema } from "@/lib/schemas";
 import { guarded } from "@/lib/action-guard";
 
 // Thrown inside a transaction to roll it back and hand a message to the form.
@@ -79,8 +80,51 @@ export const editSow = guarded("batches.editSow", async function editSow(batchId
 
       await tx.batch.update({
         where: { id: batchId },
-        data: { sownCount, sowDate: toDbDate(sowDate) },
+        data: {
+          sownCount,
+          sowDate: toDbDate(sowDate),
+          readyCount: reconcileReadyCount(batch.readyCount, accounted, sownCount),
+        },
       });
+    });
+  } catch (error) {
+    if (error instanceof Rejected) return error.state;
+    throw error;
+  }
+
+  refresh();
+  return SAVED;
+});
+
+/** Corrects how many seedlings were in hand at the first Transplant (the Ready Count). */
+export const editReadyCount = guarded("batches.editReadyCount", async function editReadyCount(
+  batchId: string,
+  _state: FormState,
+  formData: FormData,
+): Promise<FormState> {
+  const grower = await requireGrower();
+  const values = valuesOf(formData);
+
+  const parsed = ReadyCountSchema.safeParse(values);
+  if (!parsed.success) return { errors: z.flattenError(parsed.error).fieldErrors, values };
+  const { readyCount } = parsed.data;
+
+  try {
+    await db.$transaction(async (tx) => {
+      await lockBatch(tx, batchId);
+      const batch = await tx.batch.findFirst({
+        where: { id: batchId, variety: { farmId: grower.farmId } },
+        include: { placements: { select: { plantCount: true } } },
+      });
+      if (!batch) throw new Rejected({ message: "ไม่พบรุ่นนี้", values });
+      if (batch.placements.length === 0) {
+        throw new Rejected({ message: "รุ่นนี้ยังไม่ได้ย้ายปลูก", values });
+      }
+      const placed = batch.placements.reduce((sum, p) => sum + p.plantCount, 0);
+      const error = readyCountError(readyCount, readyCountBounds(batch, placed));
+      if (error) throw new Rejected({ errors: { readyCount: [error] }, values });
+
+      await tx.batch.update({ where: { id: batchId }, data: { readyCount } });
     });
   } catch (error) {
     if (error instanceof Rejected) return error.state;
@@ -187,6 +231,11 @@ export const editPlacement = guarded("batches.editPlacement", async function edi
             : {}),
         },
       });
+      const accounted = others + plantCount + (batch.nurseryRemaining ?? 0);
+      const readyCount = reconcileReadyCount(batch.readyCount, accounted, batch.sownCount);
+      if (readyCount !== batch.readyCount) {
+        await tx.batch.update({ where: { id: batch.id }, data: { readyCount } });
+      }
     });
   } catch (error) {
     if (error instanceof Rejected) return error.state;

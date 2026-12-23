@@ -9,6 +9,7 @@ import { db } from "@/lib/db";
 import { doneUrl } from "@/lib/done";
 import type { FormState } from "@/lib/form-state";
 import { lockBatch, lockTables, usedSlots } from "@/lib/placements-db";
+import { readyCountAfterTransplant } from "@/lib/ready-count";
 import { TransplantSchema } from "@/lib/schemas";
 import { guarded } from "@/lib/action-guard";
 
@@ -120,6 +121,7 @@ export const completeTransplant = guarded("transplant.completeTransplant", async
           // Transplant or dropped from the Batch. Seedlings beyond `available` (lost since the sow)
           // are not tracked.
           nurseryRemaining: leftover === "keep" ? left : 0,
+          readyCount: readyCountAfterTransplant(batch, available),
         },
       });
     });

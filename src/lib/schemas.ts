@@ -64,6 +64,10 @@ export const SowSchema = z.object({
   sowDate: z.string().refine(isIsoDate, { error: "วันที่ไม่ถูกต้อง" }),
 });
 
+export const ReadyCountSchema = z.object({
+  readyCount: wholeNumber("จำนวนต้นกล้าที่พร้อมย้าย", 1, 100000),
+});
+
 export const TransplantSchema = z.object({
   available: wholeNumber("จำนวนต้นกล้าที่ย้ายปลูก", 1, 100000),
   transplantDate: z.string().refine(isIsoDate, { error: "วันที่ไม่ถูกต้อง" }),

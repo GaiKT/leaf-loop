@@ -1,15 +1,16 @@
 import { Shovel } from "lucide-react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { editPlacement, editSow, undoHarvest } from "@/app/actions/batches";
+import { editPlacement, editReadyCount, editSow, undoHarvest } from "@/app/actions/batches";
 import { undoWriteOff, writeOffNursery } from "@/app/actions/transplant";
 import { BackLink } from "@/components/back-link";
-import { PlacementEditForm, SowEditForm } from "@/components/batch-edit-forms";
+import { PlacementEditForm, ReadyCountForm, SowEditForm } from "@/components/batch-edit-forms";
 import { NurseryLoss, UndoNurseryLoss } from "@/components/nursery-loss";
 import { getCurrentGrower } from "@/lib/dal";
 import { formatThaiDate, harvestDateForWeek } from "@/lib/dates";
 import { loadFarmPlan } from "@/lib/farm-plan";
 import { formatCount, formatKg } from "@/lib/format";
+import { readyCountBounds } from "@/lib/ready-count";
 
 // Where the page was opened from, so "back" returns there. Anything unknown goes back to the Plan.
 const BACK = {
@@ -49,6 +50,10 @@ export default async function BatchPage({
         ? { label: "ยังไม่ลงโต๊ะ", badge: "badge-accent badge-soft" }
         : { label: "อยู่บนโต๊ะ", badge: "badge-primary badge-soft" };
 
+  const placed = batch.placements.reduce((sum, p) => sum + p.plantCount, 0);
+  const readyBounds = readyCountBounds(batch, placed);
+  const readyCount = batch.readyCount ?? null;
+
   return (
     <section className="space-y-5">
       <div>
@@ -81,6 +86,27 @@ export default async function BatchPage({
           />
         </div>
       </div>
+
+      {batch.placements.length > 0 && (
+        <details className="collapse collapse-arrow bg-base-100">
+          <summary className="collapse-title min-h-0 px-4 py-3">
+            <span className="block pr-6 font-medium">ต้นกล้าพร้อมย้าย</span>
+            <span className="block pr-6 text-sm text-soft">
+              {readyCount === null
+                ? "ไม่ได้บันทึก"
+                : `${formatCount(readyCount)} ต้น จากที่เพาะ ${formatCount(batch.sownCount)} ต้น`}
+            </span>
+          </summary>
+          <div className="collapse-content px-4">
+            <ReadyCountForm
+              action={editReadyCount.bind(null, batch.id)}
+              readyCount={readyCount}
+              min={readyBounds.min}
+              max={readyBounds.max}
+            />
+          </div>
+        </details>
+      )}
 
       <div className="space-y-3">
         <h2 className="text-base font-semibold">ย้ายปลูกและเก็บเกี่ยว</h2>

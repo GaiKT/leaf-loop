@@ -101,6 +101,8 @@ model Batch {
   sownCount        Int
   // Seedlings kept in the nursery after a partial transplant. null = nothing transplanted yet.
   nurseryRemaining Int?
+  // Seedlings in hand at the first Transplant. null = not transplanted yet, or recorded before this was kept.
+  readyCount       Int?
   placements       Placement[]
   status           BatchStatus @default(ACTIVE)
   germinationDays  Int

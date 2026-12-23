@@ -48,6 +48,7 @@ export async function loadFarmPlan(farm: { id: string; harvestWeekday: number })
       sownCount: b.sownCount,
       status: b.status,
       nurseryRemaining: b.nurseryRemaining,
+      readyCount: b.readyCount,
       placements: b.placements.map((p) => ({
         id: p.id,
         tableId: p.tableId,

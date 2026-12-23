@@ -43,6 +43,8 @@ export type BatchInput = {
    * null means nothing has been transplanted yet; 0 means no seedlings are left to move.
    */
   nurseryRemaining: number | null;
+  /** Seedlings in hand at the first Transplant. null when not recorded (not transplanted yet, or older Batches). */
+  readyCount?: number | null;
   placements: PlacementInput[];
   germinationDays: number;
   nurseryDays: number;
