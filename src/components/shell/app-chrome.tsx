@@ -7,6 +7,7 @@ import { useEffect, useState } from "react";
 import { BrandMark } from "@/components/brand-mark";
 import { CheerBuddy, cheer } from "@/components/buddy/motion";
 import type { Stage } from "@/components/buddy/art";
+import { FloatingBuddy } from "./floating-buddy";
 import { NAV, SETTINGS, sectionOf, type NavItem } from "./nav";
 import { QuickSheet } from "./quick-sheet";
 
@@ -211,6 +212,7 @@ export function AppChrome({
         <main className="flex-1 px-4 pb-32 pt-5 lg:px-10 lg:pb-10 lg:pt-8">{children}</main>
       </div>
       <BottomBar active={active} onPlus={openSheet} />
+      {buddy && active !== "/buddy" && <FloatingBuddy buddy={buddy} name={farm.buddyName} />}
       <QuickSheet open={sheet} onClose={() => setSheet(false)} />
       <LevelUpToast key={buddy?.levelUp ? buddy.level : 0} buddy={buddy} name={farm.buddyName} />
     </div>
