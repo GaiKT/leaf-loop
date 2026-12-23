@@ -15,7 +15,7 @@ export default async function TablesSettingsPage() {
   const capacity = tables.reduce((sum, table) => sum + table.slotCount, 0);
 
   return (
-    <section className="space-y-4">
+    <section className="space-y-4 lg:max-w-3xl">
       <BackLink href="/settings">ตั้งค่า</BackLink>
       <h1 className="text-2xl font-medium">โต๊ะ</h1>
 

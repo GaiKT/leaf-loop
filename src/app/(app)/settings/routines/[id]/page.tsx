@@ -20,7 +20,7 @@ export default async function RoutinePage({ params }: { params: Promise<{ id: st
   const readings = routine.completions.filter((c) => c.reading !== null);
 
   return (
-    <section className="space-y-4">
+    <section className="space-y-4 lg:max-w-2xl">
       <BackLink href="/settings/routines">งานประจำ</BackLink>
       <h1 className="text-2xl font-medium">{routine.name}</h1>
 

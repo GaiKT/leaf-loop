@@ -43,7 +43,7 @@ export default async function EditVarietyPage({ params }: { params: Promise<{ id
   if (!variety) notFound();
 
   return (
-    <section className="space-y-4">
+    <section className="space-y-4 lg:max-w-2xl">
       <BackLink href="/settings/varieties">พันธุ์ผัก</BackLink>
       <h1 className="text-2xl font-medium">แก้ไขพันธุ์ผัก</h1>
       <CardBoundary title="ค่าจริงจากรุ่นที่ผ่านมา">

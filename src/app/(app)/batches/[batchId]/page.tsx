@@ -55,7 +55,7 @@ export default async function BatchPage({
   const readyCount = batch.readyCount ?? null;
 
   return (
-    <section className="space-y-5">
+    <section className="space-y-5 lg:max-w-3xl">
       <div>
         <BackLink href={back.href}>{back.label}</BackLink>
         <h1 className="text-2xl font-medium">

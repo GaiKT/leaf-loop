@@ -14,7 +14,7 @@ export default async function TargetsPage() {
   const thisWeek = mondayOf(today);
 
   return (
-    <section className="space-y-4">
+    <section className="space-y-4 lg:max-w-3xl">
       <BackLink href="/settings">ตั้งค่า</BackLink>
       <h1 className="text-2xl font-medium">เป้าผลผลิต</h1>
 

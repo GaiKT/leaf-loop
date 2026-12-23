@@ -341,6 +341,7 @@ sits on the left and the content area widens to at most 72rem with 40px side pad
 - **Chrome (phone):** the header sticks to the top with a 12px inset. The bottom bar is fixed at the bottom, at most 448px wide, and clears the iOS home indicator with `env(safe-area-inset-bottom)`. `main` has {spacing.tab-clearance} of bottom padding so the last card can scroll clear of the bar.
 - **Chrome (1024px and wider):** no header and no bottom bar. The sidebar holds the brand, the "บันทึกงาน" button, the five destinations and the Farm Buddy card, and sticks to the viewport height.
 - **Forms:** one field per row, the label above the input, a hint or the error below it. The submit button is full width at the end.
+- **Width from 1024px:** each page picks one of three measures, left-aligned in the content area. Record and edit forms (Sow, Transplant, Harvest, Variety, Table, Routine, Harvest Target) stop at 42rem (`lg:max-w-2xl`) so fields stay a readable length; settings lists and the Batch detail stop at 48rem (`lg:max-w-3xl`); Today, Plan, Tables, Reports and Farm Buddy use the full width in two columns or a grid. Settings splits into two columns: the farm setup and people on the left, the Morning Digest and AI on the right. Login, setup and change-password stay a centred 28rem card at every width.
 - **Whitespace:** the cards and the space between them do all the grouping. There are no dividers, and cards are not nested.
 
 ## Elevation
@@ -414,6 +415,8 @@ main action on the screen; the soft variant drops it. Dropdown panels use daisyU
 
 **`slot-grid`**: a Table as round dots on a 3px gap, one per Slot, filled with the Variety colour of the Placement in it; free Slots are a hairline ring. 10–40 columns by size, dots at most 1.5rem. Pointing at a Placement row or its dots fades the others to 25% and scales its own to 110%. A "ใช้ X/Y หลุม · ว่าง Z" line sits above, with "เกิน N" in {colors.error} when a Table holds more plants than Slots.
 
+**`settings-card`**: a card on Settings for one outside service, used by the Morning Digest and the AI helper. A 40px moss-tint icon, the name ("สรุปตอนเช้าทาง Telegram", "ผู้ช่วย AI") and one status line ("ส่งล่าสุด …", "เปิดอยู่ · <model>", or "ปิดอยู่ ยังไม่ได้ตั้ง…ในไฟล์ .env" when the server has no settings, which disables the controls). The Digest card adds a toggle "ส่งทุกเช้า", a time input, a soft "บันทึก" and an outline "ส่งทดสอบ"; the last failure shows as `alert-error` above them until a send succeeds. The AI card has one soft "ทดสอบการเชื่อมต่อ" that reports the result inline.
+
 **`card-error`**: what a single card shows when it fails: its title, "ส่วนนี้โหลดไม่ขึ้น ส่วนอื่นของหน้ายังใช้ได้ตามปกติ" and a soft "ลองใหม่" button whose icon turns on hover. The rest of the page keeps working.
 
 **`first-run`**: a numbered three-step card (Tables, Varieties, Harvest Target) for a farm that is not set up. Done steps turn solid moss and are struck through; the next step is the card's primary button.
@@ -430,7 +433,7 @@ main action on the screen; the soft variant drops it. Dropdown panels use daisyU
 
 **`back-link`**: a 44px-tall {colors.primary} link with a chevron, above the page title. It returns to the page the grower actually came from (Today, Tables or Plan), not a fixed parent.
 
-**`skeleton`**: the loading state. It has the same shape as the real page (title, summary card, two list cards) in {colors.hairline} with {rounded.box} corners, so nothing jumps when data arrives. A thin moss-to-clay bar at the top of the viewport shows navigation progress.
+**`skeleton`**: the loading state, one shape per kind of page so nothing jumps when data arrives: Today (title, the quest board and a side column from 1024px), forms (back link, title, a card of labelled 48px fields and the button), settings lists (a card of rows with a round icon), card pages (Tables, Reports, Farm Buddy in a two-column grid from 1024px), Plan (week cards on a phone, one wide block from 1024px) and the auth card. All in {colors.hairline} with the real corners, `role="status"` and one "กำลังโหลด…" for screen readers. A thin moss-to-clay bar at the top of the viewport shows navigation progress.
 
 ## Responsive Behavior
 
@@ -453,13 +456,11 @@ the same column on anything wider.
 ### Collapsing Strategy
 - Nothing is hidden on small screens. Rows wrap (`flex-wrap`) instead of truncating, except the farm name in the header.
 - Dropdowns and popovers are capped at `min(16rem, 100vw - 3rem)` and anchored to the side with room.
-- Long lists stay as stacked cards. There are no tables or horizontal scrolling.
+- Long lists stay as stacked cards. The one exception is the Plan grid from 1024px, which scrolls sideways inside its card and opens at this week; on a phone the same weeks are cards.
 
 ## Known Gaps
 - **Dark mode:** none. The theme is light only (`color-scheme: light`); farm use is daytime and outdoors.
-- **Wide page layouts:** the shell is wide-ready, but Today, Plan, Tables and Reports get their own wide layouts in later issues (18, 29–32).
 - **Motion tokens:** described in prose only. The keyframes `settle` (page enter, 0.3s), `rise` (auth pages, staggered 60ms), `grow` (meters, 0.9s) and `pop` (active tab icon, 0.35s), all on an exponential ease-out, live in `globals.css` `@theme` and are not tokenized here.
-- **Iconography:** lucide only, stroke 1.8 (2.2 when active), sizes 16, 20 and 24px. There is no illustration or empty-state art system beyond a single check icon.
-- **Data visualisation:** only meters. There are no charts, and no visual grid of slots on a Table yet.
+- **Iconography:** lucide only, stroke 1.8 (2.2 when active), sizes 16, 20 and 24px. The only illustrations are the Farmer and Plant Buddy (`docs/art-spec.md`); empty states use text and a single icon, with no art of their own.
 - **Info colour:** defined in the theme but has no use yet.
 - **Print and export:** not covered.

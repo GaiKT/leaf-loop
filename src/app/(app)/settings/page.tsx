@@ -53,49 +53,56 @@ export default async function SettingsPage() {
     <section className="space-y-6">
       <h1 className="text-2xl font-medium">ตั้งค่า</h1>
 
-      <div className="card bg-base-100">
-        <div className="card-body">
-          <HarvestDayForm current={grower.farm.harvestWeekday} />
+      {/* One column on a phone; from 1024px the farm setup and people on the left, notifications and AI on the right. */}
+      <div className="flex flex-col gap-6 lg:grid lg:grid-cols-2 lg:items-start">
+        <div className="flex flex-col gap-6">
+          <div className="card bg-base-100">
+            <div className="card-body">
+              <HarvestDayForm current={grower.farm.harvestWeekday} />
+            </div>
+          </div>
+
+          <div className="card divide-y divide-base-300 bg-base-100">
+            <Row
+              Icon={Rows3}
+              href="/settings/tables"
+              title="โต๊ะ"
+              detail={`${tables._count} โต๊ะ · ${(tables._sum.slotCount ?? 0).toLocaleString("th-TH")} หลุม`}
+            />
+            <Row Icon={Target} href="/settings/targets" title="เป้าผลผลิต" detail="อยากเก็บกี่ กก. ต่อสัปดาห์" />
+            <Row Icon={Leaf} href="/settings/varieties" title="พันธุ์ผัก" detail={`${varietyCount} พันธุ์`} />
+            <Row
+              Icon={Droplets}
+              href="/settings/routines"
+              title="งานประจำ"
+              detail={routineCount > 0 ? `${routineCount} งาน` : "เช่น วัด EC/pH ล้างถัง"}
+            />
+          </div>
+
+          <div className="card divide-y divide-base-300 bg-base-100">
+            <Row Icon={Users} href="/settings/growers" title="คนในฟาร์ม" detail={`คุณคือ ${grower.username}`} />
+            <Row Icon={KeyRound} href="/change-password" title="เปลี่ยนรหัสผ่าน" detail="ตั้งรหัสใหม่" />
+          </div>
+        </div>
+        <div className="flex flex-col gap-6">
+          <DigestCard
+            configured={telegramConfig() !== null}
+            enabled={farm.digestEnabled}
+            time={farm.digestTime}
+            lastSent={farm.digestLastSent ? formatThaiDate(fromDbDate(farm.digestLastSent)) : null}
+            failure={failure}
+          />
+
+          <AiCard configured={ai !== null} model={ai?.model ?? null} check={checkAiConnection} />
+
+          <form action={logout}>
+            <button type="submit" className="btn btn-ghost h-12 w-full text-soft">
+              <LogOut aria-hidden="true" className="size-5" />
+              ออกจากระบบ
+            </button>
+          </form>
         </div>
       </div>
-
-      <div className="card divide-y divide-base-300 bg-base-100">
-        <Row
-          Icon={Rows3}
-          href="/settings/tables"
-          title="โต๊ะ"
-          detail={`${tables._count} โต๊ะ · ${(tables._sum.slotCount ?? 0).toLocaleString("th-TH")} หลุม`}
-        />
-        <Row Icon={Target} href="/settings/targets" title="เป้าผลผลิต" detail="อยากเก็บกี่ กก. ต่อสัปดาห์" />
-        <Row Icon={Leaf} href="/settings/varieties" title="พันธุ์ผัก" detail={`${varietyCount} พันธุ์`} />
-        <Row
-          Icon={Droplets}
-          href="/settings/routines"
-          title="งานประจำ"
-          detail={routineCount > 0 ? `${routineCount} งาน` : "เช่น วัด EC/pH ล้างถัง"}
-        />
-      </div>
-
-      <DigestCard
-        configured={telegramConfig() !== null}
-        enabled={farm.digestEnabled}
-        time={farm.digestTime}
-        lastSent={farm.digestLastSent ? formatThaiDate(fromDbDate(farm.digestLastSent)) : null}
-        failure={failure}
-      />
-
-      <AiCard configured={ai !== null} model={ai?.model ?? null} check={checkAiConnection} />
-
-      <div className="card divide-y divide-base-300 bg-base-100">
-        <Row Icon={Users} href="/settings/growers" title="คนในฟาร์ม" detail={`คุณคือ ${grower.username}`} />
-        <Row Icon={KeyRound} href="/change-password" title="เปลี่ยนรหัสผ่าน" detail="ตั้งรหัสใหม่" />
-      </div>
-      <form action={logout}>
-        <button type="submit" className="btn btn-ghost h-12 w-full text-soft">
-          <LogOut aria-hidden="true" className="size-5" />
-          ออกจากระบบ
-        </button>
-      </form>
     </section>
   );
 }

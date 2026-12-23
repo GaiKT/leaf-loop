@@ -94,7 +94,7 @@ export default async function VarietyTargetPage({
   const cycleDays = variety.germinationDays + variety.nurseryDays + variety.growOutDays;
 
   return (
-    <section className="space-y-6">
+    <section className="space-y-6 lg:max-w-2xl">
       <div>
         <BackLink href="/settings/targets">เป้าผลผลิต</BackLink>
         <h1 className="text-2xl font-medium">{variety.name}</h1>

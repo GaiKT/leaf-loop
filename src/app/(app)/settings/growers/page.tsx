@@ -15,7 +15,7 @@ export default async function GrowersPage() {
   });
 
   return (
-    <section className="space-y-5">
+    <section className="space-y-5 lg:max-w-3xl">
       <BackLink href="/settings">ตั้งค่า</BackLink>
       <h1 className="text-2xl font-medium">คนในฟาร์ม</h1>
 

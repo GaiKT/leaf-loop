@@ -21,7 +21,7 @@ export default async function HarvestPage({ params }: { params: Promise<{ placem
   const variety = input.varieties.find((v) => v.id === task.varietyId);
 
   return (
-    <section className="space-y-4">
+    <section className="space-y-4 lg:max-w-2xl">
       <BackLink href="/">วันนี้</BackLink>
       <div>
         <h1 className="text-2xl font-medium">เก็บเกี่ยว {variety?.name}</h1>

@@ -4,7 +4,7 @@ import { TableForm } from "@/components/table-form";
 
 export default function NewTablePage() {
   return (
-    <section className="space-y-4">
+    <section className="space-y-4 lg:max-w-2xl">
       <BackLink href="/settings/tables">โต๊ะ</BackLink>
       <h1 className="text-2xl font-medium">เพิ่มโต๊ะ</h1>
       <div className="card bg-base-100">

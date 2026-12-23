@@ -37,7 +37,7 @@ export default async function SowPage({
   );
 
   return (
-    <section className="space-y-4">
+    <section className="space-y-4 lg:max-w-2xl">
       <BackLink href="/">วันนี้</BackLink>
       <div>
         <h1 className="text-2xl font-medium">เพาะ {variety.name}</h1>

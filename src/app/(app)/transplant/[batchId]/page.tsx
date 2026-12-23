@@ -33,7 +33,7 @@ export default async function TransplantPage({
     said !== null && said >= 1 && said <= maxAvailable ? said : (batch.nurseryRemaining ?? plan.plantsToTransplant);
 
   return (
-    <section className="space-y-4">
+    <section className="space-y-4 lg:max-w-2xl">
       <BackLink href="/">วันนี้</BackLink>
       <div>
         <h1 className="text-2xl font-medium">ย้ายปลูก {variety?.name}</h1>

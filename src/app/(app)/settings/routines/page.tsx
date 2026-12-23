@@ -38,7 +38,7 @@ export default async function RoutinesSettingsPage() {
   const archived = routines.filter((r) => r.archived);
 
   return (
-    <section className="space-y-4">
+    <section className="space-y-4 lg:max-w-3xl">
       <BackLink href="/settings">ตั้งค่า</BackLink>
       <div>
         <h1 className="text-2xl font-medium">งานประจำ</h1>
