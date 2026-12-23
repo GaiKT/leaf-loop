@@ -408,6 +408,8 @@ main action on the screen; the soft variant drops it. Dropdown panels use daisyU
 
 **`chart`**: in-house SVG, no chart library. Hairline grid in {colors.hairline} with 11px {colors.ink-soft} tick labels, bars with 5px corners in {colors.primary} (met target) or {colors.warning} (short), targets as a dashed {colors.ink} mark, Reading lines 2.4px {colors.primary} with hollow dots, broken where days were skipped. A legend sits below, and every chart has a "ดูเป็นตัวเลข" disclosure with the same numbers as text. An empty axis runs 0–1, never collapses.
 
+**`plan-grid`**: from 1024px, a weeks × Varieties table in a card: sticky Variety column with a colour dot, this week's column tinted moss at 6% with a "สัปดาห์นี้" pill, "คาด / เป้า" per cell with kind chips (เก็บแล้ว neutral, กำลังปลูก moss, แผน dashed outline, เพาะไม่ทัน clay, ไม่รอด error), a รวม row with honey "ขาด" chips and a Slot row. It scrolls sideways and opens at this week. On a phone the same weeks are cards.
+
 **`card-error`**: what a single card shows when it fails: its title, "ส่วนนี้โหลดไม่ขึ้น ส่วนอื่นของหน้ายังใช้ได้ตามปกติ" and a soft "ลองใหม่" button whose icon turns on hover. The rest of the page keeps working.
 
 **`first-run`**: a numbered three-step card (Tables, Varieties, Harvest Target) for a farm that is not set up. Done steps turn solid moss and are struck through; the next step is the card's primary button.
