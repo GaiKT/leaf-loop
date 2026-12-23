@@ -411,7 +411,7 @@ main action on the screen; the soft variant drops it. Dropdown panels use daisyU
 
 **`chart`**: in-house SVG, no chart library. Hairline grid in {colors.hairline} with 11px {colors.ink-soft} tick labels, bars with 5px corners in {colors.primary} (met target) or {colors.warning} (short), targets as a dashed {colors.ink} mark, Reading lines 2.4px {colors.primary} with hollow dots, broken where days were skipped. A legend sits below, and every chart has a "ดูเป็นตัวเลข" disclosure with the same numbers as text. An empty axis runs 0–1, never collapses.
 
-**`plan-grid`**: from 1024px, a weeks × Varieties table in a card: sticky Variety column with a colour dot, this week's column tinted moss at 6% with a "สัปดาห์นี้" pill, "คาด / เป้า" per cell with kind chips (เก็บแล้ว neutral, กำลังปลูก moss, แผน dashed outline, เพาะไม่ทัน clay, ไม่รอด error), a รวม row with honey "ขาด" chips and a Slot row. It scrolls sideways and opens at this week. On a phone the same weeks are cards.
+**`plan-calendar`**: the Plan as a month calendar in a card, Monday first, with ‹ › to change month (through `?month=`, so back works) and "เดือนนี้" when away from it. Each day shows its sow, transplant and harvest steps with the step icon in the Variety's colour: icons only on a phone, named pills from 1024px, three at most then "+n". A real Batch is filled with the Variety tint, a planned one is a dashed outline, เพาะไม่ทัน clay, ไม่รอด error. Today's number sits in a moss circle; the selected day is moss at 12% with a ring; days outside the month fade to 40%. A harvest day whose week is short or over its Slots carries a small honey warning. Tapping a day fills the day panel (below on a phone, a sticky 20rem column from 1024px): the week's kg against target on a harvest day, then each step with a link to its Batch or to sow a missed one.
 
 **`slot-grid`**: a Table as round dots on a 3px gap, one per Slot, filled with the Variety colour of the Placement in it; free Slots are a hairline ring. 10–40 columns by size, dots at most 1.5rem. Pointing at a Placement row or its dots fades the others to 25% and scales its own to 110%. A "ใช้ X/Y หลุม · ว่าง Z" line sits above, with "เกิน N" in {colors.error} when a Table holds more plants than Slots.
 
@@ -433,7 +433,7 @@ main action on the screen; the soft variant drops it. Dropdown panels use daisyU
 
 **`back-link`**: a 44px-tall {colors.primary} link with a chevron, above the page title. It returns to the page the grower actually came from (Today, Tables or Plan), not a fixed parent.
 
-**`skeleton`**: the loading state, one shape per kind of page so nothing jumps when data arrives: Today (title, the quest board and a side column from 1024px), forms (back link, title, a card of labelled 48px fields and the button), settings lists (a card of rows with a round icon), card pages (Tables, Reports, Farm Buddy in a two-column grid from 1024px), Plan (week cards on a phone, one wide block from 1024px) and the auth card. All in {colors.hairline} with the real corners, `role="status"` and one "กำลังโหลด…" for screen readers. A thin moss-to-clay bar at the top of the viewport shows navigation progress.
+**`skeleton`**: the loading state, one shape per kind of page so nothing jumps when data arrives: Today (title, the quest board and a side column from 1024px), forms (back link, title, a card of labelled 48px fields and the button), settings lists (a card of rows with a round icon), card pages (Tables, Reports, Farm Buddy in a two-column grid from 1024px), Plan (the month block, with the day panel beside it from 1024px) and the auth card. All in {colors.hairline} with the real corners, `role="status"` and one "กำลังโหลด…" for screen readers. A thin moss-to-clay bar at the top of the viewport shows navigation progress.
 
 ## Responsive Behavior
 
@@ -456,7 +456,7 @@ the same column on anything wider.
 ### Collapsing Strategy
 - Nothing is hidden on small screens. Rows wrap (`flex-wrap`) instead of truncating, except the farm name in the header.
 - Dropdowns and popovers are capped at `min(16rem, 100vw - 3rem)` and anchored to the side with room.
-- Long lists stay as stacked cards. The one exception is the Plan grid from 1024px, which scrolls sideways inside its card and opens at this week; on a phone the same weeks are cards.
+- Long lists stay as stacked cards. The Plan calendar keeps seven columns at every width and drops the Variety names on a phone rather than scrolling sideways.
 
 ## Known Gaps
 - **Dark mode:** none. The theme is light only (`color-scheme: light`); farm use is daytime and outdoors.

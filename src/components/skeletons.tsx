@@ -82,13 +82,21 @@ export function PlanSkeleton() {
   return (
     <Frame>
       <Title />
-      <div className="flex flex-col gap-4 lg:hidden">
-        {[0, 1, 2].map((i) => (
-          <div key={i} className="skeleton h-40 w-full rounded-box" />
-        ))}
-      </div>
-      <div className="skeleton hidden h-96 w-full rounded-box lg:block" />
+      <PlanCalendarSkeleton />
     </Frame>
+  );
+}
+
+/** The Plan calendar: legend, the month grid, and the day panel beside it from 1024px. */
+export function PlanCalendarSkeleton() {
+  return (
+    <div className="flex flex-col gap-4">
+      <div className="skeleton h-6 w-72 max-w-full rounded-full" />
+      <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_20rem]">
+        <div className="skeleton h-96 w-full rounded-box lg:h-[38rem]" />
+        <div className="skeleton h-48 w-full rounded-box" />
+      </div>
+    </div>
   );
 }
 
