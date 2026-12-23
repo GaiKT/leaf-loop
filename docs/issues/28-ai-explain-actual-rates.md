@@ -14,11 +14,17 @@ An "อธิบาย" button on the Actual Rates card sends the computed rates
 
 ## Acceptance criteria
 
-- [ ] The prompt only carries numbers that were already computed, and it asks the model not to recalculate.
-- [ ] A failure shows "AI ไม่ว่างตอนนี้" inside the card. The rest of the page still works.
-- [ ] With too little data, the button is disabled with a reason.
+- [x] The prompt only carries numbers that were already computed, and it asks the model not to recalculate.
+- [x] A failure shows "AI ไม่ว่างตอนนี้" inside the card. The rest of the page still works.
+- [x] With too little data, the button is disabled with a reason.
 
 ## Blocked by
 
 - 15-ai-client-and-connection-check
 - 27-actual-rates
+
+## Notes
+
+- Facts: `ratesFacts` in `src/lib/rates-explain.ts` (tested): the computed rates, settings, sample sizes, and the impact of applying the rates with enough data. The prompt says not to recalculate.
+- Answers are cached in memory, keyed by a hash of the facts, so the same data never asks twice and changed data asks again.
+- Checked with a mock model: an answer appears under the card; with the model down the card says "AI ไม่ว่างตอนนี้ ลองใหม่อีกสักครู่" and the rest of the page works; a Variety with one Batch shows the button disabled with "ข้อมูลยังน้อย ต้องมีอย่างน้อย 3 รุ่นถึงจะอธิบายได้".

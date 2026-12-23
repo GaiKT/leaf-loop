@@ -192,7 +192,8 @@ function ceilDiv(numerator: number, denominator: number) {
   return Math.floor((numerator + denominator - 1) / denominator);
 }
 
-function plantCounts(kgPerWeek: number, variety: VarietyInput) {
+/** Plants to transplant and to sow each week for a target, at a Variety's rates. */
+export function plantCounts(kgPerWeek: number, variety: Pick<VarietyInput, "gramsPerPlant" | "survivalPercent">) {
   const grams = Math.round(kgPerWeek * 1000);
   const plantsToTransplant = ceilDiv(grams, variety.gramsPerPlant);
   const plantsToSow = ceilDiv(plantsToTransplant * 100, variety.survivalPercent);

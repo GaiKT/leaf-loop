@@ -404,6 +404,8 @@ main action on the screen; the soft variant drops it. Dropdown panels use daisyU
 
 **`ai-summary`**: the "สรุปเช้านี้" card at the top of Today's second column. Two or three sentences in 15px, a ghost "สรุปใหม่" button whose icon turns on hover, and a {typography.hint} footer "AI เขียนตอน HH:MM น. · ตัวเลขมาจากแผน ไม่ได้ให้ AI คิดเอง". When the model is down it says "AI ไม่ว่างตอนนี้ ตัวเลขในหน้านี้ยังถูกต้องและใช้ได้ปกติ" with "ลองอีกครั้ง". Hidden entirely when AI is not set up.
 
+**`actual-rates`**: a card on the Variety edit page. One row per rate: a checkbox when it can be applied, the rate name, "จริง X · ตั้งไว้ Y" and on the right the sample size, a honey "ข้อมูลยังน้อย · N รุ่น" badge, or "ตรงแล้ว". Below, a tinted panel previews the change (plants to sow per week, Standing Slots, the whole farm against capacity, with a honey warning when it no longer fits) and a soft "ใช้ค่าจริงที่เลือก (N)" button that turns into a list of changes with "ยกเลิก" / "ยืนยัน". With AI on, a ghost "อธิบาย" button adds two or three sentences under a hairline.
+
 **`card-error`**: what a single card shows when it fails: its title, "ส่วนนี้โหลดไม่ขึ้น ส่วนอื่นของหน้ายังใช้ได้ตามปกติ" and a soft "ลองใหม่" button whose icon turns on hover. The rest of the page keeps working.
 
 **`first-run`**: a numbered three-step card (Tables, Varieties, Harvest Target) for a farm that is not set up. Done steps turn solid moss and are struck through; the next step is the card's primary button.
