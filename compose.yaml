@@ -38,6 +38,9 @@ services:
       DATABASE_URL: postgresql://hydro:${POSTGRES_PASSWORD}@db:5432/hydro
       AUTH_SECRET: ${AUTH_SECRET:?set AUTH_SECRET in .env}
       AUTH_TRUST_HOST: "true"
+      # Node tries IPv6 and IPv4 in turn, giving each only 250ms by default. The container has no IPv6 route and
+      # api.telegram.org answers slower than that over IPv4, so every Telegram call timed out. 2s is plenty.
+      NODE_OPTIONS: --network-family-autoselection-attempt-timeout=2000
       # Optional farm AI model (OpenAI-compatible). Leave unset to run without AI.
       AI_BASE_URL: ${AI_BASE_URL:-}
       AI_API_KEY: ${AI_API_KEY:-}
