@@ -17,6 +17,16 @@ model Farm {
   equipShirt      String?
   equipTool       String?
   equipBackground String?
+  // Morning Digest to the farm's Telegram group. digestTime is "HH:MM" in Bangkok time.
+  digestEnabled     Boolean   @default(true)
+  digestTime        String    @default("06:00")
+  // The Bangkok day the digest last went out; at most one a day.
+  digestLastSent    DateTime? @db.Date
+  // Send attempts on digestAttemptDate (at most three a day) and the last failure, shown in Settings.
+  digestAttemptDate DateTime? @db.Date
+  digestAttempts    Int       @default(0)
+  digestFailedAt    DateTime?
+  digestFailReason  String?
   createdAt      DateTime  @default(now())
   growers        Grower[]
   varieties      Variety[]

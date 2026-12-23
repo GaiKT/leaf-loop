@@ -1,6 +1,7 @@
 import { ChevronRight, Leaf, Rows3, Target } from "lucide-react";
 import Link from "next/link";
 import { FarmOverview } from "@/components/farm-overview";
+import { boardNamesFor } from "@/lib/board-names";
 import { WeekSummary } from "@/components/week-summary";
 import { addDays, formatThaiDate, formatWeekdayShort, mondayOf } from "@/lib/dates";
 import { db } from "@/lib/db";
@@ -20,23 +21,7 @@ const plan = (farm: Farm) => farmPlanFor(farm.id, farm.harvestWeekday);
 export async function QuestCard({ farm }: { farm: Farm }) {
   const loaded = await plan(farm);
   const [{ quest, streak, dots }, recent] = await Promise.all([loadQuest(farm, loaded), recentKeys(farm.id)]);
-  const { input, placementTable, today } = loaded;
-
-  const varieties = new Map(input.varieties.map((v) => [v.id, v.name]));
-  const batchVariety = new Map(input.batches.map((b) => [b.id, varieties.get(b.varietyId) ?? ""]));
-  const placements = new Map(
-    input.batches.flatMap((b) =>
-      b.placements.map((p) => [p.id, { variety: varieties.get(b.varietyId) ?? "", table: placementTable.get(p.id) ?? "" }]),
-    ),
-  );
-  const rows = boardRows(quest, today, {
-    variety: (id) => varieties.get(id) ?? "",
-    batchVariety: (id) => batchVariety.get(id) ?? "",
-    placement: (id) => placements.get(id) ?? null,
-    date: formatThaiDate,
-    count: formatCount,
-    kg: formatKg,
-  });
+  const rows = boardRows(quest, loaded.today, boardNamesFor(loaded));
   // A Routine's ledger key carries the date; its row is keyed by the Routine alone.
   const fresh = recent.map((key) => (key.startsWith("routine:") ? key.split(":").slice(0, 2).join(":") : key));
 
@@ -50,7 +35,7 @@ export async function QuestCard({ farm }: { farm: Farm }) {
       streak={streak}
       dots={dots.map((d) => ({ ...d, label: formatWeekdayShort(d.date) }))}
       fresh={fresh}
-      bonusFresh={recent.includes(dailyKey(today))}
+      bonusFresh={recent.includes(dailyKey(loaded.today))}
     />
   );
 }

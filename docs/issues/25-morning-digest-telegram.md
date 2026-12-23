@@ -23,12 +23,20 @@ If the send fails, the tick records the reason and the attempt count, and retrie
 
 ## Acceptance criteria
 
-- [ ] Unit tests for the builder: section order; a day with no work ("วันนี้ไม่มีงาน"); an empty farm; no account names.
+- [x] Unit tests for the builder: section order; a day with no work ("วันนี้ไม่มีงาน"); an empty farm; no account names.
 - [ ] A test send arrives in the group. A wrong token shows the Telegram error in Settings without crashing.
-- [ ] Restarting the server after a send does not send twice.
-- [ ] A failed send is retried and stops after three attempts that day.
-- [ ] README documents the bot setup and the new variables.
+- [x] Restarting the server after a send does not send twice.
+- [x] A failed send is retried and stops after three attempts that day.
+- [x] README documents the bot setup and the new variables.
 
 ## Blocked by
 
 - 21-farm-tick-streak-weekly-quest
+
+## Notes
+
+- Builder: `src/lib/digest.ts` (`buildDigest`, `digestDue`), tests in `digest.test.ts`. Plain text, no parse mode, cut under 4000 characters.
+- Sending: `src/lib/telegram.ts`. The token is only in the request URL, which is never logged; the log carries outcome, status and duration. `TELEGRAM_API_URL` can point at a self-hosted Bot API server.
+- The tick claims each attempt with a conditional update on the attempt counter before sending, so two ticks at once send one message.
+- Checked against a local mock of the Bot API: a wrong token showed "token ของบอทไม่ถูกต้อง (Unauthorized)" in Settings; failed sends stopped after 3 attempts; two concurrent ticks plus a third sent once; a server restart then sent nothing more. No token in the server log.
+- Not checked yet: a real send into the farm's group. It needs the farm's bot token, so the first criterion stays open until the user runs "ส่งทดสอบ".

@@ -40,6 +40,16 @@ export function todayInBangkok(now: Date = new Date()): IsoDate {
   return new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Bangkok" }).format(now);
 }
 
+/** The Bangkok wall-clock time as "HH:MM" (24-hour). */
+export function timeInBangkok(now: Date = new Date()): string {
+  return new Intl.DateTimeFormat("en-GB", {
+    timeZone: "Asia/Bangkok",
+    hour: "2-digit",
+    minute: "2-digit",
+    hourCycle: "h23",
+  }).format(now);
+}
+
 /** A Prisma `@db.Date` value (UTC midnight) as an IsoDate. */
 export function fromDbDate(value: Date): IsoDate {
   return value.toISOString().slice(0, 10);

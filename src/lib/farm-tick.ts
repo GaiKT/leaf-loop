@@ -4,6 +4,7 @@ import { loadFarmPlan } from "@/lib/farm-plan";
 import { logEvent, serializeError } from "@/lib/log";
 import { POINTS, weeklyKey } from "@/lib/points";
 import { dayOutcome, weeklyEarned } from "@/lib/quest";
+import { runMorningDigest } from "@/lib/morning-digest";
 import { award, loadCompletions, loadQuestDays, loadRoutines } from "@/lib/quest-db";
 
 // A farm whose tick was down for a long time only has its recent days closed; older ones count as empty.
@@ -77,6 +78,8 @@ export async function runFarmTick(): Promise<TickReport[]> {
     };
     const daysClosed = await step("closeDays", () => closeDays(farm));
     if (daysClosed) await step("closeWeek", () => closeWeek(farm));
+    // Runs whether or not closing days worked: the reminder must not depend on it.
+    await step("digest", () => runMorningDigest(farm));
     reports.push(report);
   }
   return reports;

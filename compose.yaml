@@ -43,6 +43,11 @@ services:
       AI_API_KEY: ${AI_API_KEY:-}
       AI_MODEL: ${AI_MODEL:-}
       AI_DISABLE_THINKING: ${AI_DISABLE_THINKING:-}
+      # Optional Morning Digest to the farm's Telegram group. Leave unset to send nothing.
+      TELEGRAM_BOT_TOKEN: ${TELEGRAM_BOT_TOKEN:-}
+      TELEGRAM_CHAT_ID: ${TELEGRAM_CHAT_ID:-}
+      # The app's public address, for the link at the bottom of the digest.
+      APP_URL: ${APP_URL:-}
       # Shared with the cron service below; the tick route refuses any call without it.
       CRON_SECRET: ${CRON_SECRET:?set CRON_SECRET in .env}
     ports:

@@ -14,7 +14,7 @@ function secretMatches(sent: string | null) {
 }
 
 /**
- * The farm tick: closes past days and weeks (and later sends the Morning Digest). Called every 5 minutes by
+ * The farm tick: closes past days and weeks and sends the Morning Digest. Called every 5 minutes by
  * the `cron` service with `Authorization: Bearer $CRON_SECRET`. Idempotent.
  */
 export async function POST(request: Request) {

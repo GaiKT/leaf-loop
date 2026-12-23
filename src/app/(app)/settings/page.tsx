@@ -3,10 +3,13 @@ import Link from "next/link";
 import { checkAiConnection } from "@/app/actions/ai";
 import { logout } from "@/app/actions/auth";
 import { AiCard } from "@/components/ai-card";
+import { DigestCard } from "@/components/digest-card";
 import { HarvestDayForm } from "@/components/harvest-day-form";
 import { aiConfig } from "@/lib/ai";
 import { getCurrentGrower } from "@/lib/dal";
+import { formatThaiDate, fromDbDate, timeInBangkok, todayInBangkok } from "@/lib/dates";
 import { db } from "@/lib/db";
+import { telegramConfig } from "@/lib/telegram";
 
 function Row({ href, title, detail, Icon }: { href: string; title: string; detail: string; Icon: LucideIcon }) {
   return (
@@ -39,6 +42,12 @@ export default async function SettingsPage() {
 
   // Only the model name reaches the page; the address and key stay on the server.
   const ai = aiConfig();
+  const farm = grower.farm;
+  const failedAt = farm.digestFailedAt;
+  const failure =
+    failedAt && farm.digestFailReason
+      ? `${formatThaiDate(todayInBangkok(failedAt))} ${timeInBangkok(failedAt)} น. · ${farm.digestFailReason}`
+      : null;
 
   return (
     <section className="space-y-6">
@@ -66,6 +75,14 @@ export default async function SettingsPage() {
           detail={routineCount > 0 ? `${routineCount} งาน` : "เช่น วัด EC/pH ล้างถัง"}
         />
       </div>
+
+      <DigestCard
+        configured={telegramConfig() !== null}
+        enabled={farm.digestEnabled}
+        time={farm.digestTime}
+        lastSent={farm.digestLastSent ? formatThaiDate(fromDbDate(farm.digestLastSent)) : null}
+        failure={failure}
+      />
 
       <AiCard configured={ai !== null} model={ai?.model ?? null} check={checkAiConnection} />
 

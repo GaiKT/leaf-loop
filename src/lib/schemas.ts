@@ -107,6 +107,14 @@ export const HarvestDaySchema = z.object({
   harvestWeekday: wholeNumber("วันเก็บเกี่ยว", 0, 6),
 });
 
+export const DigestSettingsSchema = z.object({
+  digestEnabled: z.preprocess((v) => v === "on" || v === "true", z.boolean()),
+  digestTime: z
+    .string({ error: "ใส่เวลาส่ง" })
+    .trim()
+    .regex(/^([01]\d|2[0-3]):[0-5]\d$/, { error: "ใส่เวลาแบบ 06:00" }),
+});
+
 // Monday first, which is how Thai farms think of the week. Values are JS weekday numbers (0 = Sunday).
 export const WEEKDAYS = [
   { value: 1, label: "วันจันทร์" },
