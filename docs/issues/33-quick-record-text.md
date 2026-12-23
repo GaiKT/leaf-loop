@@ -27,11 +27,11 @@ Write the ADR "the AI proposes, a Grower confirms".
 
 ## Acceptance criteria
 
-- [ ] Unit tests: the candidate builder (including no candidates); the validator rejects unknown refs, kind mismatches, out-of-range values and future dates; several entries in one reply; an empty reply.
-- [ ] A confirmed card that fails a domain check, such as a Table that is full or a record already done, shows the Thai reason on that card. Other cards are unaffected.
-- [ ] With AI off, the sheet says Quick Record needs AI and links to the open Tasks.
-- [ ] With no open items, the sheet says "ไม่มีงานเปิดอยู่".
-- [ ] ADR added in `docs/adr`.
+- [x] Unit tests: the candidate builder (including no candidates); the validator rejects unknown refs, kind mismatches, out-of-range values and future dates; several entries in one reply; an empty reply.
+- [x] A confirmed card that fails a domain check, such as a Table that is full or a record already done, shows the Thai reason on that card. Other cards are unaffected.
+- [x] With AI off, the sheet says Quick Record needs AI and links to the open Tasks.
+- [x] With no open items, the sheet says "ไม่มีงานเปิดอยู่".
+- [x] ADR added in `docs/adr`.
 
 ## Blocked by
 

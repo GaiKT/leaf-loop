@@ -14,6 +14,9 @@ const securityHeaders = [
 const nextConfig: NextConfig = {
   output: "standalone",
   poweredByHeader: false,
+  // Dev mode prints every server action's arguments, which would put Quick Record text and form values in the
+  // terminal. Nothing a Grower types is logged.
+  logging: { serverFunctions: false },
   async headers() {
     return [{ source: "/:path*", headers: securityHeaders }];
   },

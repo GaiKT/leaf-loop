@@ -155,7 +155,7 @@ describe("sendTelegram", () => {
   });
 
   it("posts the text to the chat", async () => {
-    const fetchMock = vi.fn(async (_url: unknown, _init?: RequestInit) => json({ ok: true, result: {} }));
+    const fetchMock = vi.fn(async (...args: [unknown, RequestInit?]) => (void args, json({ ok: true, result: {} })));
     expect(await sendTelegram("สวัสดี", config, fetchMock as unknown as typeof fetch)).toEqual({ ok: true });
     const body = JSON.parse(String(fetchMock.mock.calls[0][1]?.body));
     expect(body).toMatchObject({ chat_id: config.chatId, text: "สวัสดี" });

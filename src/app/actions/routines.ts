@@ -6,13 +6,10 @@ import * as z from "zod";
 import { Prisma } from "@/generated/prisma/client";
 import { guarded } from "@/lib/action-guard";
 import { getCurrentGrower } from "@/lib/dal";
-import { todayInBangkok, toDbDate } from "@/lib/dates";
 import { db } from "@/lib/db";
 import type { FormState } from "@/lib/form-state";
-import { routineAward } from "@/lib/points";
-import { award, settleDailyQuest } from "@/lib/quest-db";
-import { routineDueOn } from "@/lib/quest";
-import { ReadingSchema, RoutineSchema } from "@/lib/schemas";
+import { recordRoutine } from "@/lib/records";
+import { RoutineSchema } from "@/lib/schemas";
 
 async function requireGrower() {
   const grower = await getCurrentGrower();
@@ -122,33 +119,8 @@ export const completeRoutine = guarded("routines.completeRoutine", async functio
 ): Promise<FormState> {
   const grower = await requireGrower();
   const values = { reading: String(formData.get("reading") ?? "") };
-  const today = todayInBangkok();
-
-  const routine = await db.routine.findFirst({ where: { id: routineId, farmId: grower.farmId } });
-  if (!routine) return { message: "ไม่พบงานนี้", values };
-
-  let reading: number | null = null;
-  if (routine.readingLabel) {
-    const parsed = ReadingSchema.safeParse(values);
-    if (!parsed.success) return { errors: z.flattenError(parsed.error).fieldErrors, values };
-    reading = parsed.data.reading;
-  }
-
-  const due = routineDueOn(
-    { ...routine, createdOn: todayInBangkok(routine.createdAt) },
-    today,
-  );
-  await db.$transaction(async (tx) => {
-    await tx.routineCompletion.upsert({
-      where: { routineId_date: { routineId, date: toDbDate(today) } },
-      create: { routineId, date: toDbDate(today), reading },
-      update: reading === null ? {} : { reading },
-    });
-    // A Routine done on a day it isn't due still counts as done, but only a due one pays.
-    if (due) await award(tx, grower.farmId, routineAward(routineId, today), today);
-  });
-
-  await settleDailyQuest(grower.farm);
+  const result = await recordRoutine(grower, routineId, values);
+  if (!result.ok) return result.state;
   revalidatePath("/", "layout");
-  return { success: true, message: routine.readingLabel ? "บันทึกค่าแล้ว" : "เสร็จแล้ว", values };
+  return { success: true, message: result.withReading ? "บันทึกค่าแล้ว" : "เสร็จแล้ว", values };
 });

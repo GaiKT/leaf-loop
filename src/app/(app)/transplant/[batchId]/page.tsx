@@ -7,8 +7,15 @@ import { getCurrentGrower } from "@/lib/dal";
 import { formatThaiDate } from "@/lib/dates";
 import { loadFarmPlan } from "@/lib/farm-plan";
 
-export default async function TransplantPage({ params }: { params: Promise<{ batchId: string }> }) {
+export default async function TransplantPage({
+  params,
+  searchParams,
+}: {
+  params: Promise<{ batchId: string }>;
+  searchParams: Promise<{ count?: string | string[] }>;
+}) {
   const { batchId } = await params;
+  const { count } = await searchParams;
   const grower = await getCurrentGrower();
   if (!grower) return null;
 
@@ -20,7 +27,10 @@ export default async function TransplantPage({ params }: { params: Promise<{ bat
 
   const variety = input.varieties.find((v) => v.id === batch.varietyId);
   const maxAvailable = batch.nurseryRemaining ?? batch.sownCount;
-  const defaultAvailable = batch.nurseryRemaining ?? plan.plantsToTransplant;
+  // Quick Record opens this form with the count the Grower said; anything out of range falls back to the plan.
+  const said = typeof count === "string" && /^\d+$/.test(count) ? Number(count) : null;
+  const defaultAvailable =
+    said !== null && said >= 1 && said <= maxAvailable ? said : (batch.nurseryRemaining ?? plan.plantsToTransplant);
 
   return (
     <section className="space-y-4">

@@ -6,7 +6,7 @@ import { WeekSummary } from "@/components/week-summary";
 import { addDays, formatThaiDate, formatWeekdayShort, mondayOf, timeInBangkok } from "@/lib/dates";
 import { db } from "@/lib/db";
 import { farmPlanFor } from "@/lib/farm-plan";
-import { formatCount, formatKg } from "@/lib/format";
+import { formatCount } from "@/lib/format";
 import { dailyKey } from "@/lib/points";
 import { boardRows } from "@/lib/quest-board";
 import { loadQuest, recentKeys } from "@/lib/quest-db";
