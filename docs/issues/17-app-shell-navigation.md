@@ -21,11 +21,17 @@ Add the new components to `DESIGN.md`.
 
 ## Acceptance criteria
 
-- [ ] Every existing screen is reachable from both layouts. The active item is marked with `aria-current`.
-- [ ] The sheet opens and closes by keyboard and by touch, traps focus, and shows "วันนี้ไม่มีงาน" when the list is empty.
-- [ ] Touch targets are at least 44px and tabs at least 56px. Reduced motion is respected.
-- [ ] Matches the approved mockups at 390px and 1280px.
+- [x] Every existing screen is reachable from both layouts. The active item is marked with `aria-current`.
+- [x] The sheet opens and closes by keyboard and by touch, traps focus, and shows "วันนี้ไม่มีงาน" when the list is empty.
+- [x] Touch targets are at least 44px and tabs at least 56px. Reduced motion is respected.
+- [x] Matches the approved mockups at 390px and 1280px.
 
 ## Blocked by
 
 - 16-ui-audit-and-redesign-mockups
+
+## Notes
+
+- `/batches/*` marks แผน, task forms mark วันนี้, `/change-password` marks ตั้งค่า (`sectionOf` in `components/shell/nav.ts`).
+- The Plant Buddy shows stage 2 until the farm Level exists (issue 23).
+- The sheet's content comes from a server action when it opens, so pages don't pay for it on every load.

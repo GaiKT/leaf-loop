@@ -1,5 +1,5 @@
 /*
- * Motion for the /design mockups. Every effect starts from a visible state, eases out exponentially and
+ * Motion for the Farm Buddy and the quest board. Every effect starts from a visible state, eases out exponentially and
  * stays small. The global prefers-reduced-motion rule in globals.css cuts these to their end state, so a
  * finished quest still reads as finished without the movement.
  */

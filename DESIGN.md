@@ -331,13 +331,15 @@ Thai Looped): they make the UI feel like a form, not a farm tool.
 
 ## Layout
 
-The spacing scale is Tailwind's 4px unit ({spacing.base}). The app has one layout: a single column at
-most {spacing.column} wide, centred, with a {spacing.gutter} side gutter.
+The spacing scale is Tailwind's 4px unit ({spacing.base}). Below 1024px the app is a single column at
+most {spacing.column} wide, centred, with a {spacing.gutter} side gutter. From 1024px a 16rem sidebar
+sits on the left and the content area widens to at most 72rem with 40px side padding.
 
 - **Page:** a stack of blocks {spacing.section} apart. The page `h1` sits under an optional back link, with a {typography.meta} line in {colors.ink-soft} below it.
 - **Section:** a {typography.label} heading in {colors.ink-soft}, then a list of cards {spacing.tight} apart.
 - **Card:** {spacing.card} padding, or {spacing.card-roomy} for the summary card on Today. Rows inside a card are 4–8px apart. Meta items sit in a wrapping row {spacing.meta-gap} apart.
-- **Chrome:** the header sticks to the top with a 12px inset. The tab bar is fixed at the bottom, at most 448px wide, and clears the iOS home indicator with `env(safe-area-inset-bottom)`. `main` has {spacing.tab-clearance} of bottom padding so the last card can scroll clear of the tab bar.
+- **Chrome (phone):** the header sticks to the top with a 12px inset. The bottom bar is fixed at the bottom, at most 448px wide, and clears the iOS home indicator with `env(safe-area-inset-bottom)`. `main` has {spacing.tab-clearance} of bottom padding so the last card can scroll clear of the bar.
+- **Chrome (1024px and wider):** no header and no bottom bar. The sidebar holds the brand, the "บันทึกงาน" button, the five destinations and the Farm Buddy card, and sticks to the viewport height.
 - **Forms:** one field per row, the label above the input, a hint or the error below it. The submit button is full width at the end.
 - **Whitespace:** the cards and the space between them do all the grouping. There are no dividers, and cards are not nested.
 
@@ -386,9 +388,15 @@ main action on the screen; the soft variant drops it. Dropdown panels use daisyU
 
 **`meter`**: a 10px {rounded.full} bar with a {colors.hairline} track and a fill that grows in from the left. Use {colors.primary} when on track and {colors.warning} when short of target. It always has a `progressbar` role and a Thai label.
 
-**`header-pill`**: the floating top bar: the brand mark, "Leaf Loop" in {typography.hint} over the farm name in {typography.title}, and a 40px {colors.secondary} avatar that links to Settings. It is translucent, blurred, and decorated with one sage blob.
+**`header-pill`**: the floating top bar on phones: the brand mark, "Leaf Loop" in {typography.hint} over the farm name in {typography.title}, and the Farm Buddy avatar. The avatar is the Plant Buddy (idling) in a 40px {colors.secondary} circle and links to the Farm Buddy page, which holds the link to Settings.
 
-**`tab-bar`**: four tabs: วันนี้, โต๊ะ, แผน, ตั้งค่า. The bar is a floating pill with a 6px inner padding. Each tab is at least 56px tall, with a 24px icon above a {typography.tab} label.
+**`tab-bar`**: five slots: วันนี้, โต๊ะ, ＋, แผน, รายงาน. The bar is a floating pill with a 6px inner padding. Each tab is at least 56px tall, with a 24px icon above a {typography.tab} label.
+
+**`plus-button`**: the 56px solid moss circle in the middle of the bar, lifted 12px out of it with a 4px canvas ring and the moss glow. It lifts a further 4px on hover and scales to 95% while pressed. It opens the record sheet.
+
+**`sheet`**: a native modal `<dialog>` with daisyUI's `modal-bottom` on phones (rounded 2rem top corners, at most 80dvh) and `modal-middle` from 640px. It traps focus, closes with Escape, the ✕ button or a tap on the backdrop, and returns focus to what opened it. The record sheet lists today's open Tasks, overdue first in {colors.late}, each a 56px row with its step icon that links to its form. Loading shows three row skeletons; empty says "วันนี้ไม่มีงาน".
+
+**`sidebar`**: from 1024px. A 16rem column on a 60% {colors.surface-card} wash with a hairline right edge. Nav rows are 44px {rounded.full} pills; the active one takes the `tab-active` tint and the icon tilts slightly on hover. The Farm Buddy card sits at the bottom.
 
 **`tab-active`**: the current tab. It has a moss tint at 12%, {colors.primary} text, weight 500, icon stroke 2.2, and `aria-current="page"`. The icon pops in from 80% scale once, without overshoot.
 
@@ -398,14 +406,15 @@ main action on the screen; the soft variant drops it. Dropdown panels use daisyU
 
 ## Responsive Behavior
 
-The app has no responsive breakpoints. It is designed at 360px and simply centres the same column on
-anything wider.
+The app has one breakpoint, at 1024px (Tailwind `lg`). It is designed at 360px; below 1024px it centres
+the same column on anything wider.
 
 | Name | Width | Key Changes |
 |---|---|---|
 | Small phone | 360px | Baseline. Meta rows wrap; the farm name truncates with an ellipsis. |
 | Phone | 390–430px | Same layout, more room per row. |
-| Tablet / desktop | ≥ 576px | The column stops at {spacing.column} and centres; the tab bar stops at 448px. The canvas washes fill the rest. |
+| Small tablet | 576–1023px | The column stops at {spacing.column} and centres; the bar stops at 448px. The canvas washes fill the rest. |
+| Tablet / desktop | ≥ 1024px | Sidebar instead of header and bar; content up to 72rem, pages may use two columns. |
 
 ### Touch Targets
 - Minimum 44px for any tap target (back link, outline and danger buttons, the avatar at 40px plus its surrounding padding).
@@ -420,7 +429,7 @@ anything wider.
 
 ## Known Gaps
 - **Dark mode:** none. The theme is light only (`color-scheme: light`); farm use is daytime and outdoors.
-- **Tablet and desktop layouts:** not designed. Wider screens get the phone column centred.
+- **Wide page layouts:** the shell is wide-ready, but Today, Plan, Tables and Reports get their own wide layouts in later issues (18, 29–32).
 - **Motion tokens:** described in prose only. The keyframes `settle` (page enter, 0.3s), `rise` (auth pages, staggered 60ms), `grow` (meters, 0.9s) and `pop` (active tab icon, 0.35s), all on an exponential ease-out, live in `globals.css` `@theme` and are not tokenized here.
 - **Iconography:** lucide only, stroke 1.8 (2.2 when active), sizes 16, 20 and 24px. There is no illustration or empty-state art system beyond a single check icon.
 - **Data visualisation:** only meters. There are no charts, and no visual grid of slots on a Table yet.

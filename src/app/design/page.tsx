@@ -9,7 +9,6 @@ import { Frame, Shell, type NavKey } from "./_mock/shell";
 import { StatesMock } from "./_mock/states";
 import { TablesMock } from "./_mock/tables";
 import { TodayMock } from "./_mock/today";
-import "./motion.css";
 
 export const metadata: Metadata = {
   title: "หน้าตาใหม่ (ตัวอย่าง) · Leaf Loop",

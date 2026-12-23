@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { mitr } from "./fonts";
 import "./globals.css";
+import "./motion.css";
 
 export const metadata: Metadata = {
   title: "Leaf Loop",

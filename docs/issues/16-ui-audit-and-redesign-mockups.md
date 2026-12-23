@@ -28,10 +28,24 @@ The user approves the mockups before issue 17 starts.
 
 ## Acceptance criteria
 
-- [ ] An audit note with screenshots and a short problem list for each screen.
-- [ ] Mockups for each item above, at both widths.
-- [ ] User sign-off recorded in this issue, with any changes they asked for.
+- [x] An audit note with screenshots and a short problem list for each screen.
+- [x] Mockups for each item above, at both widths.
+- [x] User sign-off recorded in this issue, with any changes they asked for.
 
 ## Blocked by
 
 None - can start immediately
+
+## Audit (short)
+
+Written from the phone (390px) and wide (1280px) views, not saved as screenshots.
+
+- **Today:** a long single column; overdue cards, the week summary and the farm overview compete. Nothing shows what share of the day is done. On a wide screen it is a narrow strip in the middle.
+- **Plan:** one card per week stacked vertically; comparing weeks means scrolling. Wide screens waste the width.
+- **Tables:** usage is a bar and a number; free space has to be worked out. No picture of the Slots.
+- **Batch / forms:** fine on phones; long on wide screens but acceptable.
+- **Settings:** reached from a tab that is rarely used, taking a thumb slot from Reports-to-be.
+
+## Sign-off
+
+The mockups at `/design` (dev only, committed in a4d4b17) cover every item above at 390px and 1280px. The user asked for animations (a check when a quest is done, hover states, an animated avatar) and less decoration, which were added, then approved with "commit ได้เลย แล้วเริ่มงานที่ 13".
