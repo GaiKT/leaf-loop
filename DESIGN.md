@@ -406,6 +406,8 @@ main action on the screen; the soft variant drops it. Dropdown panels use daisyU
 
 **`actual-rates`**: a card on the Variety edit page. One row per rate: a checkbox when it can be applied, the rate name, "จริง X · ตั้งไว้ Y" and on the right the sample size, a honey "ข้อมูลยังน้อย · N รุ่น" badge, or "ตรงแล้ว". Below, a tinted panel previews the change (plants to sow per week, Standing Slots, the whole farm against capacity, with a honey warning when it no longer fits) and a soft "ใช้ค่าจริงที่เลือก (N)" button that turns into a list of changes with "ยกเลิก" / "ยืนยัน". With AI on, a ghost "อธิบาย" button adds two or three sentences under a hairline.
 
+**`chart`**: in-house SVG, no chart library. Hairline grid in {colors.hairline} with 11px {colors.ink-soft} tick labels, bars with 5px corners in {colors.primary} (met target) or {colors.warning} (short), targets as a dashed {colors.ink} mark, Reading lines 2.4px {colors.primary} with hollow dots, broken where days were skipped. A legend sits below, and every chart has a "ดูเป็นตัวเลข" disclosure with the same numbers as text. An empty axis runs 0–1, never collapses.
+
 **`card-error`**: what a single card shows when it fails: its title, "ส่วนนี้โหลดไม่ขึ้น ส่วนอื่นของหน้ายังใช้ได้ตามปกติ" and a soft "ลองใหม่" button whose icon turns on hover. The rest of the page keeps working.
 
 **`first-run`**: a numbered three-step card (Tables, Varieties, Harvest Target) for a farm that is not set up. Done steps turn solid moss and are struck through; the next step is the card's primary button.

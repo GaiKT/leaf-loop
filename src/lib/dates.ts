@@ -96,6 +96,12 @@ export function formatThaiDate(date: IsoDate) {
   return `${WEEKDAY_SHORT[weekdayOf(date)]} ${day} ${MONTH_SHORT[month]}`;
 }
 
+/** e.g. "20 ต.ค.", for chart axes. */
+export function formatDayMonth(date: IsoDate) {
+  const { month, day } = parts(date);
+  return `${day} ${MONTH_SHORT[month]}`;
+}
+
 /** e.g. "อ. 1 ธ.ค. 2569", in the Buddhist era. */
 export function formatThaiDateWithYear(date: IsoDate) {
   return `${formatThaiDate(date)} ${parts(date).buddhistYear}`;
