@@ -12,6 +12,9 @@ model Farm {
   name           String
   // 0 = Sunday ... 6 = Saturday
   harvestWeekday Int       @default(1)
+  // Names the team gave its Plant Buddy and its Farmer; null shows the default wording.
+  buddyName      String?
+  farmerName     String?
   // The Farmer's equipped Items, one per slot (ids from the catalogue in lib/shop.ts). null = nothing.
   equipHat        String?
   equipShirt      String?

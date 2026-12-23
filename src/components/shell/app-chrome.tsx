@@ -12,7 +12,7 @@ import { QuickSheet } from "./quick-sheet";
 
 const EASE = "ease-[cubic-bezier(0.16,1,0.3,1)]";
 
-type Farm = { name: string };
+type Farm = { name: string; buddyName: string | null };
 
 /** The farm's Level and Plant Buddy stage for the header; null when it could not be loaded. */
 export type BuddyBadge = { level: number; stage: Stage; levelUp: boolean };
@@ -35,7 +35,7 @@ function BuddyAvatar({ buddy }: { buddy: BuddyBadge | null }) {
 }
 
 /** A short note when the latest save took the farm up a Level. The Farm Buddy hops with it. */
-function LevelUpToast({ buddy }: { buddy: BuddyBadge | null }) {
+function LevelUpToast({ buddy, name }: { buddy: BuddyBadge | null; name: string | null }) {
   const [open, setOpen] = useState(Boolean(buddy?.levelUp));
   useEffect(() => {
     if (!buddy?.levelUp) return;
@@ -48,7 +48,7 @@ function LevelUpToast({ buddy }: { buddy: BuddyBadge | null }) {
     <div className="toast toast-top toast-center z-30 pt-[max(0.75rem,env(safe-area-inset-top))]">
       <div role="status" className="alert alert-success animate-pop shadow-lg">
         <span>
-          เลเวลอัป! ฟาร์มถึง <strong>Lv {buddy.level}</strong>
+          เลเวลอัป! {name ?? "ฟาร์ม"}ถึง <strong>Lv {buddy.level}</strong>
         </span>
       </div>
     </div>
@@ -66,7 +66,7 @@ function PhoneHeader({ farm, buddy, active }: { farm: Farm; buddy: BuddyBadge | 
         </div>
         <Link
           href="/buddy"
-          aria-label={buddy ? `ตัวละครของฟาร์ม เลเวล ${buddy.level} และตั้งค่า` : "ตัวละครของฟาร์ม และตั้งค่า"}
+          aria-label={`${farm.buddyName ?? "ตัวละครของฟาร์ม"}${buddy ? ` เลเวล ${buddy.level}` : ""} และตั้งค่า`}
           aria-current={active === "/buddy" ? "page" : undefined}
           className={`rounded-full transition-transform duration-300 ${EASE} hover:-translate-y-0.5 active:scale-95`}
         >
@@ -176,8 +176,11 @@ function Sidebar({
           ) : (
             <Sprout aria-hidden="true" className="size-8 text-primary" strokeWidth={1.8} />
           )}
-          <span className="leading-tight">
-            <span className="block font-medium">{buddy ? `Lv ${buddy.level} · ตัวละครของฟาร์ม` : "ตัวละครของฟาร์ม"}</span>
+          <span className="min-w-0 leading-tight">
+            <span className="block truncate font-medium">
+              {buddy ? `Lv ${buddy.level} · ` : ""}
+              {farm.buddyName ?? "ตัวละครของฟาร์ม"}
+            </span>
             <span className="block text-sm text-soft">ดู แต่งตัว และร้านค้า</span>
           </span>
         </Link>
@@ -209,7 +212,7 @@ export function AppChrome({
       </div>
       <BottomBar active={active} onPlus={openSheet} />
       <QuickSheet open={sheet} onClose={() => setSheet(false)} />
-      <LevelUpToast key={buddy?.levelUp ? buddy.level : 0} buddy={buddy} />
+      <LevelUpToast key={buddy?.levelUp ? buddy.level : 0} buddy={buddy} name={farm.buddyName} />
     </div>
   );
 }

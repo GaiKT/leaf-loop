@@ -2,6 +2,7 @@ import { ChevronRight, Coins, Settings, Sparkles } from "lucide-react";
 import Link from "next/link";
 import { Suspense } from "react";
 import { CardBoundary } from "@/components/card-boundary";
+import { CharacterName } from "@/components/buddy/character-name";
 import { CheerBuddy } from "@/components/buddy/motion";
 import { Meter } from "@/components/meter";
 import { FarmerStage, Shop } from "@/components/shop";
@@ -24,7 +25,7 @@ const REASON: Record<PointReason, string> = {
   PURCHASE: "ซื้อของในร้าน",
 };
 
-async function BuddyCard({ farmId }: { farmId: string }) {
+async function BuddyCard({ farmId, name }: { farmId: string; name: string | null }) {
   const { xp, coins } = await loadTotals(farmId);
   const info = levelFromXp(xp);
   const stage = stageForLevel(info.level);
@@ -33,7 +34,8 @@ async function BuddyCard({ farmId }: { farmId: string }) {
       <div className="card bg-base-100">
         <div className="card-body items-center gap-2 text-center">
           <CheerBuddy stage={stage} className="size-36" />
-          <p className="text-lg font-medium">
+          <CharacterName who="buddy" name={name} className="justify-center text-lg" />
+          <p className="text-sm text-soft">
             Lv {info.level} · {STAGE_NAME[stage]}
           </p>
           <div className="w-full max-w-xs space-y-1">
@@ -74,8 +76,9 @@ async function FarmerAndShop({ farmId }: { farmId: string }) {
   };
   return (
     <div className="flex flex-col gap-5">
-      <section aria-label="ชาวสวนของฟาร์ม" className="card bg-base-100 p-3">
+      <section aria-label="ชาวสวนของฟาร์ม" className="card gap-2 bg-base-100 p-3">
         <FarmerStage equipped={equipped} />
+        <CharacterName who="farmer" name={farm.farmerName} className="justify-center self-center" />
       </section>
       <Shop level={levelFromXp(xp).level} coins={coins} owned={owned.map((o) => o.itemId)} equipped={equipped} />
     </div>
@@ -132,7 +135,7 @@ export default async function BuddyPage() {
         <div className="flex flex-col gap-5">
           <CardBoundary title="ต้นผักของฟาร์ม">
             <Suspense fallback={<CardSkeleton height="h-72" />}>
-              <BuddyCard farmId={grower.farmId} />
+              <BuddyCard farmId={grower.farmId} name={grower.farm.buddyName} />
             </Suspense>
           </CardBoundary>
           <CardBoundary title="ร้านค้า">

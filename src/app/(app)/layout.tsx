@@ -28,7 +28,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
   return (
     <>
       <NavProgress />
-      <AppChrome farm={{ name: grower.farm.name }} buddy={await loadBadge(grower.farmId)}>
+      <AppChrome farm={{ name: grower.farm.name, buddyName: grower.farm.buddyName }} buddy={await loadBadge(grower.farmId)}>
         {children}
       </AppChrome>
     </>
