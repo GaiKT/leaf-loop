@@ -1,11 +1,11 @@
 "use client";
 
-import { useActionState } from "react";
 import { changePassword } from "@/app/actions/growers";
 import { Field } from "@/components/field";
+import { useFormAction } from "@/lib/use-form-action";
 
 export function ChangePasswordForm() {
-  const [state, action, pending] = useActionState(changePassword, undefined);
+  const [state, action, pending] = useFormAction(changePassword);
   const errors = state?.errors;
 
   return (

@@ -9,6 +9,7 @@ import { passwordSchema, usernameSchema } from "@/lib/credentials";
 import { db } from "@/lib/db";
 import { GREEN_OAK_DEFAULTS } from "@/lib/defaults";
 import type { FormState } from "@/lib/form-state";
+import { guarded, guardedVoid } from "@/lib/action-guard";
 
 const SETUP_LOCK_ID = 727001;
 
@@ -28,12 +29,17 @@ const SetupSchema = z
     error: "รหัสผ่านไม่ตรงกัน",
   });
 
-export async function login(_state: FormState, formData: FormData): Promise<FormState> {
+export const login = guarded("auth.login", async function login(_state: FormState, formData: FormData): Promise<FormState> {
   const username = String(formData.get("username") ?? "");
   const password = String(formData.get("password") ?? "");
   try {
     await signIn("credentials", { username, password, redirectTo: "/" });
   } catch (error) {
+    // Something broke while checking the password (e.g. the database is down). That is not a wrong password:
+    // hand the underlying error to the action guard, which logs it and says what happened.
+    if (error instanceof AuthError && error.type === "CallbackRouteError") {
+      throw (error.cause as { err?: unknown } | undefined)?.err ?? error;
+    }
     if (error instanceof AuthError) {
       const locked = /^locked-(\d+)$/.exec((error as { code?: string }).code ?? "");
       if (locked) {
@@ -43,9 +49,9 @@ export async function login(_state: FormState, formData: FormData): Promise<Form
     }
     throw error; // the redirect on success is thrown and must propagate
   }
-}
+});
 
-export async function setup(_state: FormState, formData: FormData): Promise<FormState> {
+export const setup = guarded("auth.setup", async function setup(_state: FormState, formData: FormData): Promise<FormState> {
   const raw = {
     farmName: String(formData.get("farmName") ?? ""),
     username: String(formData.get("username") ?? ""),
@@ -75,8 +81,8 @@ export async function setup(_state: FormState, formData: FormData): Promise<Form
   if (!created) redirect("/login");
 
   await signIn("credentials", { username, password, redirectTo: "/" });
-}
+});
 
-export async function logout() {
+export const logout = guardedVoid("auth.logout", async function logout() {
   await signOut({ redirectTo: "/login" });
-}
+});

@@ -1,11 +1,11 @@
 "use client";
 
-import { useActionState } from "react";
 import { login } from "@/app/actions/auth";
 import { Field } from "@/components/field";
+import { useFormAction } from "@/lib/use-form-action";
 
 export function LoginForm() {
-  const [state, action, pending] = useActionState(login, undefined);
+  const [state, action, pending] = useFormAction(login);
 
   return (
     <form action={action} className="space-y-4">

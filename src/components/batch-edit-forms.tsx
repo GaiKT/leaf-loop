@@ -3,6 +3,7 @@
 import { useState, useTransition } from "react";
 import { Field } from "@/components/field";
 import type { FormState } from "@/lib/form-state";
+import { safeCall } from "@/lib/use-form-action";
 
 type Action = (state: FormState, formData: FormData) => Promise<FormState>;
 
@@ -20,7 +21,7 @@ function useSubmit(action: Action) {
       event.preventDefault();
       const formData = new FormData(event.currentTarget);
       startTransition(async () => {
-        setState(await action(undefined, formData));
+        setState(await safeCall(() => action(undefined, formData), formData));
       });
     },
   };
@@ -193,7 +194,7 @@ export function PlacementEditForm({
               type="button"
               disabled={undoing} aria-busy={undoing}
               className="btn btn-error w-full"
-              onClick={() => startUndo(async () => setUndoState(await undoAction()))}
+              onClick={() => startUndo(async () => setUndoState(await safeCall(undoAction)))}
             >
               {undoing ? "กำลังยกเลิก…" : "ยกเลิกเลย"}
             </button>

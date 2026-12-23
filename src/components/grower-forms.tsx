@@ -1,10 +1,11 @@
 "use client";
 
 import { KeyRound, Trash2 } from "lucide-react";
-import { useActionState, useState, useTransition } from "react";
+import { useState, useTransition } from "react";
 import { createGrower } from "@/app/actions/growers";
 import { Field } from "@/components/field";
 import type { FormState } from "@/lib/form-state";
+import { safeCall, useFormAction } from "@/lib/use-form-action";
 
 function TemporaryPassword({ password }: { password: string }) {
   return (
@@ -19,7 +20,7 @@ function TemporaryPassword({ password }: { password: string }) {
 }
 
 export function CreateGrowerForm() {
-  const [state, action, pending] = useActionState(createGrower, undefined);
+  const [state, action, pending] = useFormAction(createGrower);
 
   return (
     <form action={action} className="space-y-4">
@@ -84,7 +85,7 @@ export function GrowerActions({
               type="button"
               disabled={pending} aria-busy={pending}
               className="btn btn-primary h-11 w-full"
-              onClick={() => startTransition(async () => setState(await resetAction()))}
+              onClick={() => startTransition(async () => setState(await safeCall(resetAction)))}
             >
               <KeyRound aria-hidden="true" className="size-4" />
               รีเซ็ตเลย
@@ -102,7 +103,7 @@ export function GrowerActions({
               type="button"
               disabled={pending} aria-busy={pending}
               className="btn btn-error h-11 w-full"
-              onClick={() => startTransition(async () => setState(await deleteAction()))}
+              onClick={() => startTransition(async () => setState(await safeCall(deleteAction)))}
             >
               <Trash2 aria-hidden="true" className="size-4" />
               ลบเลย

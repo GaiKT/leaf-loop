@@ -1,11 +1,11 @@
 "use client";
 
-import { useActionState } from "react";
 import { setup } from "@/app/actions/auth";
 import { Field } from "@/components/field";
+import { useFormAction } from "@/lib/use-form-action";
 
 export function SetupForm() {
-  const [state, action, pending] = useActionState(setup, undefined);
+  const [state, action, pending] = useFormAction(setup);
   const errors = state?.errors;
 
   return (

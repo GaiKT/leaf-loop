@@ -4,6 +4,7 @@ import { useMemo, useState, useTransition } from "react";
 import { Field } from "@/components/field";
 import type { FormState } from "@/lib/form-state";
 import { proposePlacements } from "@/lib/placement";
+import { safeCall } from "@/lib/use-form-action";
 
 type Action = (state: FormState, formData: FormData) => Promise<FormState>;
 type TableRow = { id: string; name: string; slotCount: number; free: number };
@@ -59,7 +60,7 @@ export function TransplantForm({
     event.preventDefault();
     const formData = new FormData(event.currentTarget);
     startTransition(async () => {
-      setState(await action(undefined, formData));
+      setState(await safeCall(() => action(undefined, formData), formData));
     });
   }
 

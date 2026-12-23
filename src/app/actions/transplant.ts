@@ -10,6 +10,7 @@ import { doneUrl } from "@/lib/done";
 import type { FormState } from "@/lib/form-state";
 import { lockBatch, lockTables, usedSlots } from "@/lib/placements-db";
 import { TransplantSchema } from "@/lib/schemas";
+import { guarded } from "@/lib/action-guard";
 
 // Thrown inside the transaction to roll it back and hand a message to the form.
 class Rejected extends Error {
@@ -18,7 +19,7 @@ class Rejected extends Error {
   }
 }
 
-export async function completeTransplant(
+export const completeTransplant = guarded("transplant.completeTransplant", async function completeTransplant(
   batchId: string,
   _state: FormState,
   formData: FormData,
@@ -129,13 +130,13 @@ export async function completeTransplant(
 
   revalidatePath("/", "layout");
   redirect(doneUrl({ kind: "transplant", plants: placed, batchId }));
-}
+});
 
 /**
  * Records that none of the seedlings still in the nursery survived. They are dropped from the Batch, so
  * no Transplant Task is left. A Batch with nothing growing on a Table either is then closed.
  */
-export async function writeOffNursery(batchId: string): Promise<FormState> {
+export const writeOffNursery = guarded("transplant.writeOffNursery", async function writeOffNursery(batchId: string): Promise<FormState> {
   const grower = await getCurrentGrower();
   if (!grower) redirect("/login");
 
@@ -161,10 +162,10 @@ export async function writeOffNursery(batchId: string): Promise<FormState> {
 
   revalidatePath("/", "layout");
   redirect(`/batches/${batchId}`);
-}
+});
 
 /** Undoes writeOffNursery for a Batch that never reached a Table: its seedlings are back in the nursery. */
-export async function undoWriteOff(batchId: string): Promise<FormState> {
+export const undoWriteOff = guarded("transplant.undoWriteOff", async function undoWriteOff(batchId: string): Promise<FormState> {
   const grower = await getCurrentGrower();
   if (!grower) redirect("/login");
 
@@ -191,4 +192,4 @@ export async function undoWriteOff(batchId: string): Promise<FormState> {
 
   revalidatePath("/", "layout");
   return { success: true, message: "ยกเลิกแล้ว ต้นกลับไปอยู่อนุบาล" };
-}
+});

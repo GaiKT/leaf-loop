@@ -10,6 +10,7 @@ import { doneUrl } from "@/lib/done";
 import type { FormState } from "@/lib/form-state";
 import { lockBatch } from "@/lib/placements-db";
 import { HarvestSchema } from "@/lib/schemas";
+import { guarded } from "@/lib/action-guard";
 
 class Rejected extends Error {
   constructor(public state: NonNullable<FormState>) {
@@ -17,7 +18,7 @@ class Rejected extends Error {
   }
 }
 
-export async function completeHarvest(
+export const completeHarvest = guarded("harvest.completeHarvest", async function completeHarvest(
   placementId: string,
   _state: FormState,
   formData: FormData,
@@ -79,4 +80,4 @@ export async function completeHarvest(
 
   revalidatePath("/", "layout");
   redirect(doneUrl({ kind: "harvest", kg: parsed.data.harvestKg, batchId: owned.batchId }));
-}
+});

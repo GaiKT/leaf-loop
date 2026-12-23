@@ -1,8 +1,8 @@
 "use client";
 
-import { useActionState } from "react";
 import { Field } from "@/components/field";
 import type { FormState } from "@/lib/form-state";
+import { useFormAction } from "@/lib/use-form-action";
 
 type Action = (state: FormState, formData: FormData) => Promise<FormState>;
 
@@ -15,7 +15,7 @@ export function SowForm({
   plannedCount: number;
   today: string;
 }) {
-  const [state, formAction, pending] = useActionState(action, undefined);
+  const [state, formAction, pending] = useFormAction(action);
   const errors = state?.errors;
 
   return (

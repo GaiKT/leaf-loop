@@ -8,6 +8,7 @@ import { db } from "@/lib/db";
 import type { FormState } from "@/lib/form-state";
 import { TargetSchema, WeekSchema } from "@/lib/schemas";
 import { redirect } from "next/navigation";
+import { guarded, guardedVoid } from "@/lib/action-guard";
 
 async function ownedVariety(varietyId: string) {
   const grower = await getCurrentGrower();
@@ -23,7 +24,7 @@ function refreshPlan() {
 
 const WEEK_IN_PAST = "ไม่สามารถแก้ไขสัปดาห์ที่ผ่านมาแล้วได้";
 
-export async function saveTarget(
+export const saveTarget = guarded("targets.saveTarget", async function saveTarget(
   varietyId: string,
   _state: FormState,
   formData: FormData,
@@ -53,9 +54,9 @@ export async function saveTarget(
 
   refreshPlan();
   return { success: true, message: "บันทึกเป้าแล้ว" };
-}
+});
 
-export async function skipWeek(varietyId: string, formData: FormData) {
+export const skipWeek = guardedVoid("targets.skipWeek", async function skipWeek(varietyId: string, formData: FormData) {
   const variety = await ownedVariety(varietyId);
   if (!variety) return;
 
@@ -69,9 +70,9 @@ export async function skipWeek(varietyId: string, formData: FormData) {
     update: {},
   });
   refreshPlan();
-}
+});
 
-export async function unskipWeek(varietyId: string, week: string) {
+export const unskipWeek = guardedVoid("targets.unskipWeek", async function unskipWeek(varietyId: string, week: string) {
   const variety = await ownedVariety(varietyId);
   if (!variety) return;
 
@@ -80,4 +81,4 @@ export async function unskipWeek(varietyId: string, week: string) {
 
   await db.skippedWeek.deleteMany({ where: { varietyId, week: toDbDate(parsed.data.week) } });
   refreshPlan();
-}
+});

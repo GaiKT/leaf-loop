@@ -1,8 +1,8 @@
 "use client";
 
 import { Trash2 } from "lucide-react";
-import { useActionState } from "react";
 import type { FormState } from "@/lib/form-state";
+import { useFormAction } from "@/lib/use-form-action";
 
 export function DeleteTableForm({
   action,
@@ -11,7 +11,7 @@ export function DeleteTableForm({
   action: (state: FormState) => Promise<FormState>;
   tableName: string;
 }) {
-  const [state, formAction, pending] = useActionState(action, undefined);
+  const [state, formAction, pending] = useFormAction(action);
 
   return (
     <details className="collapse collapse-arrow bg-base-100" open={state?.message ? true : undefined}>

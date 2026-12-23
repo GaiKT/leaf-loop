@@ -8,6 +8,7 @@ import { getCurrentGrower } from "@/lib/dal";
 import type { FormState } from "@/lib/form-state";
 import { lockTables, usedSlots } from "@/lib/placements-db";
 import { HarvestDaySchema, TableSchema, VarietySchema } from "@/lib/schemas";
+import { guarded } from "@/lib/action-guard";
 
 // Thrown inside a transaction to roll it back and hand a message to the form.
 class Rejected extends Error {
@@ -32,7 +33,7 @@ function isUniqueViolation(error: unknown) {
   return error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2002";
 }
 
-export async function updateHarvestDay(_state: FormState, formData: FormData): Promise<FormState> {
+export const updateHarvestDay = guarded("farm.updateHarvestDay", async function updateHarvestDay(_state: FormState, formData: FormData): Promise<FormState> {
   const grower = await requireGrower();
   const parsed = HarvestDaySchema.safeParse(formValues(formData));
   if (!parsed.success) {
@@ -43,9 +44,9 @@ export async function updateHarvestDay(_state: FormState, formData: FormData): P
     data: { harvestWeekday: parsed.data.harvestWeekday },
   });
   return { success: true, message: "บันทึกวันเก็บเกี่ยวแล้ว" };
-}
+});
 
-export async function createTable(_state: FormState, formData: FormData): Promise<FormState> {
+export const createTable = guarded("farm.createTable", async function createTable(_state: FormState, formData: FormData): Promise<FormState> {
   const grower = await requireGrower();
   const values = formValues(formData);
   const parsed = TableSchema.safeParse(values);
@@ -61,9 +62,9 @@ export async function createTable(_state: FormState, formData: FormData): Promis
     throw error;
   }
   redirect("/settings/tables");
-}
+});
 
-export async function updateTable(
+export const updateTable = guarded("farm.updateTable", async function updateTable(
   id: string,
   _state: FormState,
   formData: FormData,
@@ -103,12 +104,12 @@ export async function updateTable(
     throw error;
   }
   redirect("/settings/tables");
-}
+});
 
 /** Removes a Table that has nothing growing on it. Its past Placements keep their history. */
 // The second argument is the previous form state, which `useActionState` always passes and this ignores.
 // eslint-disable-next-line @typescript-eslint/no-unused-vars
-export async function deleteTable(id: string, _state: FormState): Promise<FormState> {
+export const deleteTable = guarded("farm.deleteTable", async function deleteTable(id: string, _state: FormState): Promise<FormState> {
   const grower = await requireGrower();
 
   try {
@@ -130,9 +131,9 @@ export async function deleteTable(id: string, _state: FormState): Promise<FormSt
     throw error;
   }
   redirect("/settings/tables");
-}
+});
 
-export async function createVariety(_state: FormState, formData: FormData): Promise<FormState> {
+export const createVariety = guarded("farm.createVariety", async function createVariety(_state: FormState, formData: FormData): Promise<FormState> {
   const grower = await requireGrower();
   const values = formValues(formData);
   const parsed = VarietySchema.safeParse(values);
@@ -148,9 +149,9 @@ export async function createVariety(_state: FormState, formData: FormData): Prom
     throw error;
   }
   redirect("/settings/varieties");
-}
+});
 
-export async function updateVariety(
+export const updateVariety = guarded("farm.updateVariety", async function updateVariety(
   id: string,
   _state: FormState,
   formData: FormData,
@@ -174,4 +175,4 @@ export async function updateVariety(
     throw error;
   }
   redirect("/settings/varieties");
-}
+});

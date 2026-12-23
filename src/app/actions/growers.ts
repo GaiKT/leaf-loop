@@ -10,6 +10,7 @@ import { getCurrentGrower } from "@/lib/dal";
 import { db } from "@/lib/db";
 import type { FormState } from "@/lib/form-state";
 import { generateTemporaryPassword } from "@/lib/passwords";
+import { guarded } from "@/lib/action-guard";
 
 const BCRYPT_COST = 12;
 
@@ -23,7 +24,7 @@ async function requireGrower() {
  * Adds a Grower. The app makes the password up and shows it once to whoever is adding them, to hand over.
  * The new Grower has to replace it at their first login.
  */
-export async function createGrower(_state: FormState, formData: FormData): Promise<FormState> {
+export const createGrower = guarded("growers.createGrower", async function createGrower(_state: FormState, formData: FormData): Promise<FormState> {
   const grower = await requireGrower();
   const values = { username: String(formData.get("username") ?? "") };
 
@@ -53,10 +54,10 @@ export async function createGrower(_state: FormState, formData: FormData): Promi
     message: `สร้างบัญชี ${parsed.data.username} แล้ว`,
     values: { username: parsed.data.username, tempPassword },
   };
-}
+});
 
 /** Sets another Grower's password to a new temporary one, which they must replace at their next login. */
-export async function resetGrowerPassword(id: string): Promise<FormState> {
+export const resetGrowerPassword = guarded("growers.resetGrowerPassword", async function resetGrowerPassword(id: string): Promise<FormState> {
   const me = await requireGrower();
   if (id === me.id) return { message: "รีเซ็ตรหัสผ่านของตัวเองไม่ได้ ใช้เมนูเปลี่ยนรหัสผ่าน" };
 
@@ -68,9 +69,9 @@ export async function resetGrowerPassword(id: string): Promise<FormState> {
   if (count === 0) return { message: "ไม่พบบัญชีนี้" };
 
   return { success: true, message: "รีเซ็ตรหัสผ่านแล้ว", values: { tempPassword } };
-}
+});
 
-export async function deleteGrower(id: string): Promise<FormState> {
+export const deleteGrower = guarded("growers.deleteGrower", async function deleteGrower(id: string): Promise<FormState> {
   const me = await requireGrower();
   if (id === me.id) return { message: "ลบบัญชีของตัวเองไม่ได้" };
 
@@ -86,9 +87,9 @@ export async function deleteGrower(id: string): Promise<FormState> {
 
   revalidatePath("/settings/growers");
   return { success: true, message: "ลบบัญชีแล้ว" };
-}
+});
 
-export async function changePassword(_state: FormState, formData: FormData): Promise<FormState> {
+export const changePassword = guarded("growers.changePassword", async function changePassword(_state: FormState, formData: FormData): Promise<FormState> {
   const me = await requireGrower();
 
   const parsed = ChangePasswordSchema.safeParse({
@@ -111,4 +112,4 @@ export async function changePassword(_state: FormState, formData: FormData): Pro
     },
   });
   redirect("/");
-}
+});

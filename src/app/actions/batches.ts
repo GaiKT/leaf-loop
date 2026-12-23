@@ -9,6 +9,7 @@ import { db } from "@/lib/db";
 import type { FormState } from "@/lib/form-state";
 import { lockBatch, lockTables, usedSlots } from "@/lib/placements-db";
 import { HarvestSchema, PlacementSchema, SowSchema } from "@/lib/schemas";
+import { guarded } from "@/lib/action-guard";
 
 // Thrown inside a transaction to roll it back and hand a message to the form.
 class Rejected extends Error {
@@ -38,7 +39,7 @@ function valuesOf(formData: FormData) {
 }
 
 /** Corrects when a Batch was sown and how many seedlings. */
-export async function editSow(batchId: string, _state: FormState, formData: FormData): Promise<FormState> {
+export const editSow = guarded("batches.editSow", async function editSow(batchId: string, _state: FormState, formData: FormData): Promise<FormState> {
   const grower = await requireGrower();
   const values = valuesOf(formData);
 
@@ -88,10 +89,10 @@ export async function editSow(batchId: string, _state: FormState, formData: Form
 
   refresh();
   return SAVED;
-}
+});
 
 /** Corrects a Placement: its Table, how many plants and when, and the harvest if there is one. */
-export async function editPlacement(
+export const editPlacement = guarded("batches.editPlacement", async function editPlacement(
   placementId: string,
   _state: FormState,
   formData: FormData,
@@ -194,10 +195,10 @@ export async function editPlacement(
 
   refresh();
   return SAVED;
-}
+});
 
 /** Undoes a harvest: the Placement stands on its Table again, so its Slots are taken again. */
-export async function undoHarvest(placementId: string): Promise<FormState> {
+export const undoHarvest = guarded("batches.undoHarvest", async function undoHarvest(placementId: string): Promise<FormState> {
   const grower = await requireGrower();
 
   const owned = await db.placement.findFirst({
@@ -243,4 +244,4 @@ export async function undoHarvest(placementId: string): Promise<FormState> {
 
   refresh();
   return { success: true, message: "ยกเลิกการเก็บเกี่ยวแล้ว" };
-}
+});

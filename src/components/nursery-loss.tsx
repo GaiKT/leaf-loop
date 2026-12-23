@@ -2,6 +2,7 @@
 
 import { useState, useTransition } from "react";
 import type { FormState } from "@/lib/form-state";
+import { safeCall } from "@/lib/use-form-action";
 
 function Result({ state }: { state: FormState }) {
   if (!state?.message) return null;
@@ -42,7 +43,7 @@ function ConfirmPanel({
           disabled={pending}
           aria-busy={pending}
           className="btn btn-error w-full"
-          onClick={() => startTransition(async () => setState(await action()))}
+          onClick={() => startTransition(async () => setState(await safeCall(action)))}
         >
           {pending ? pendingLabel : button}
         </button>

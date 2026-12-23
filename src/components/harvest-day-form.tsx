@@ -4,6 +4,7 @@ import { useState, useTransition } from "react";
 import { updateHarvestDay } from "@/app/actions/farm";
 import type { FormState } from "@/lib/form-state";
 import { WEEKDAYS } from "@/lib/schemas";
+import { safeCall } from "@/lib/use-form-action";
 
 export function HarvestDayForm({ current }: { current: number }) {
   const [state, setState] = useState<FormState>();
@@ -17,9 +18,9 @@ export function HarvestDayForm({ current }: { current: number }) {
     event.preventDefault();
     const formData = new FormData(event.currentTarget);
     startTransition(async () => {
-      const result = await updateHarvestDay(undefined, formData);
+      const result = await safeCall(() => updateHarvestDay(undefined, formData), formData);
       setState(result);
-      if (!result?.errors) setSaved(chosen);
+      if (result?.success) setSaved(chosen);
     });
   }
 
@@ -59,7 +60,10 @@ export function HarvestDayForm({ current }: { current: number }) {
         </p>
       ))}
       {state?.message && (
-        <div role="status" className="alert alert-success alert-soft">
+        <div
+          role={state.success ? "status" : "alert"}
+          className={`alert alert-soft ${state.success ? "alert-success" : "alert-error"}`}
+        >
           <span>{state.message}</span>
         </div>
       )}

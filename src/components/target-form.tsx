@@ -5,6 +5,7 @@ import { Field } from "@/components/field";
 import type { FormState } from "@/lib/form-state";
 import { formatCount, formatKg } from "@/lib/format";
 import { maxSupportableKg, standingSlots } from "@/lib/schedule";
+import { safeCall } from "@/lib/use-form-action";
 
 type Action = (state: FormState, formData: FormData) => Promise<FormState>;
 
@@ -37,7 +38,7 @@ export function TargetForm({
     event.preventDefault();
     const formData = new FormData(event.currentTarget);
     startTransition(async () => {
-      setState(await action(undefined, formData));
+      setState(await safeCall(() => action(undefined, formData), formData));
     });
   }
 

@@ -1,8 +1,8 @@
 "use client";
 
-import { useActionState } from "react";
 import { Field } from "@/components/field";
 import type { FormState } from "@/lib/form-state";
+import { useFormAction } from "@/lib/use-form-action";
 
 type Action = (state: FormState, formData: FormData) => Promise<FormState>;
 
@@ -24,7 +24,7 @@ export function VarietyForm({
   initial?: VarietyValues;
   submitLabel: string;
 }) {
-  const [state, formAction, pending] = useActionState(action, undefined);
+  const [state, formAction, pending] = useFormAction(action);
   const errors = state?.errors;
   const value = (key: keyof VarietyValues) => state?.values?.[key] ?? initial?.[key];
 

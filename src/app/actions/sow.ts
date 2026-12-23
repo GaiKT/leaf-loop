@@ -11,6 +11,7 @@ import { doneUrl } from "@/lib/done";
 import { loadFarmPlan } from "@/lib/farm-plan";
 import type { FormState } from "@/lib/form-state";
 import { SowSchema, WeekSchema } from "@/lib/schemas";
+import { guarded, guardedVoid } from "@/lib/action-guard";
 
 const NOT_PLANNED = "สัปดาห์นี้ไม่มีรายการเพาะที่ต้องทำ อาจเพาะหรือข้ามไปแล้ว";
 
@@ -32,7 +33,7 @@ async function plannedWeek(varietyId: string, harvestWeek: string) {
   return planned ? { variety, harvestWeek: week.data.week } : null;
 }
 
-export async function completeSow(
+export const completeSow = guarded("sow.completeSow", async function completeSow(
   varietyId: string,
   harvestWeek: string,
   _state: FormState,
@@ -80,13 +81,13 @@ export async function completeSow(
 
   revalidatePath("/", "layout");
   redirect(doneUrl({ kind: "sow", plants: parsed.data.sownCount, batchId }));
-}
+});
 
 /**
  * Skips several weeks of one Variety at once, e.g. every missed sow listed together on Today. Only weeks the
  * schedule still plans are skipped; anything else in the list is ignored.
  */
-export async function skipSows(varietyId: string, weeks: string[]) {
+export const skipSows = guardedVoid("sow.skipSows", async function skipSows(varietyId: string, weeks: string[]) {
   const grower = await getCurrentGrower();
   if (!grower) redirect("/login");
 
@@ -111,10 +112,10 @@ export async function skipSows(varietyId: string, weeks: string[]) {
   }
   revalidatePath("/", "layout");
   redirect(skipped > 0 ? doneUrl({ kind: "skip", weeks: skipped }) : "/");
-}
+});
 
 /** Skipping a Sow Task is skipping its week; it can be undone from the Variety's target settings. */
-export async function skipSow(varietyId: string, harvestWeek: string) {
+export const skipSow = guardedVoid("sow.skipSow", async function skipSow(varietyId: string, harvestWeek: string) {
   const target = await plannedWeek(varietyId, harvestWeek);
   if (target) {
     const week = toDbDate(target.harvestWeek);
@@ -126,4 +127,4 @@ export async function skipSow(varietyId: string, harvestWeek: string) {
   }
   revalidatePath("/", "layout");
   redirect(target ? doneUrl({ kind: "skip", weeks: 1 }) : "/");
-}
+});

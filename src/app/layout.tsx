@@ -1,13 +1,6 @@
 import type { Metadata, Viewport } from "next";
-import { Mitr } from "next/font/google";
+import { mitr } from "./fonts";
 import "./globals.css";
-
-const mitr = Mitr({
-  subsets: ["thai", "latin"],
-  weight: ["300", "400", "500", "600"],
-  variable: "--font-thai",
-  display: "swap",
-});
 
 export const metadata: Metadata = {
   title: "Leaf Loop",
